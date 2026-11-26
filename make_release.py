@@ -1,5 +1,5 @@
 # Author-side: packs the public mod as one zip laid out like the game folder: the server mod with its items, the
-# AN/PVS-30 bundle, the AN/PVS-27 and UTC XII build scripts with their model-free templates, and the client plugin.
+# bundles of all three sights (mods.py 'shipped'), and the client plugin.
 # The private AN/PVS-22 is never packed.
 # Usage: python make_release.py  ->  dist/JustachaesClipOnSight-<version>.zip
 import json, re, zipfile

@@ -1,7 +1,7 @@
 # Whitelist for the public repo: source, build scripts, measured game data, the built DLLs and item data, the
-# model-free templates, and the AN/PVS-30 bundle (3DMA's Personal licence allows free Tarkov mods). The AN/PVS-27
-# and UTC XII bundles must never be committed: CGTrader's terms are read strictly (players build them with
-# converter/build_pvs27.py and build_utc.py). Nothing of the AN/PVS-22 at all: its TurboSquid model is licensed
+# model-free templates, and the game bundles of the three sights: the AN/PVS-30 (3DMA's Personal licence allows free
+# Tarkov mods) and, since 0.2.1, the AN/PVS-27 and UTC XII (their CGTrader author Akinaro allows them in mods as game
+# bundles, 2026-11-26). Nothing of the AN/PVS-22 at all: its TurboSquid model is licensed
 # for editorial use only; its bundle, item data and processing live only in the private backup repo, force-added
 # there. No source model files at all.
 /*
@@ -66,7 +66,11 @@
 /clipons/package/bundles/*
 !/clipons/package/bundles/ustachae_clipons/
 /clipons/package/bundles/ustachae_clipons/*
+!/clipons/package/bundles/ustachae_clipons/pvs27.bundle
+!/clipons/package/bundles/ustachae_clipons/pvs27_fde.bundle
 !/clipons/package/bundles/ustachae_clipons/pvs30.bundle
+!/clipons/package/bundles/ustachae_clipons/utc.bundle
+!/clipons/package/bundles/ustachae_clipons/utc_fde.bundle
 !/clipons/package/bundles.json
 !/clipons/package/db/
 

@@ -33,7 +33,7 @@ public record ModMetadata : IModMetadata
 #endif
     public string Author { get; init; } = "UstAchae";
     public List<string>? Contributors { get; init; }
-    public SemanticVersioning.Version Version { get; init; } = new("0.2.0");
+    public SemanticVersioning.Version Version { get; init; } = new("0.2.1");
     public SemanticVersioning.Range SptVersion { get; init; } = new("~4.1.6");
     public bool HasPrepatcher { get; init; }
     public List<string>? Incompatibilities { get; init; }
@@ -93,8 +93,8 @@ public class PVS22Mod(
         }
         string name = locales.TryGetValue("en", out var en) ? en.ShortName! : template.Id.ToString();
 
-        // The AN/PVS-30 ships its bundle; the AN/PVS-27 and UTC XII are built by build_<model>.py in the mod folder
-        // from the player's own purchase (their CGTrader licences don't allow shipping the model). An item without
+        // Every sight ships its bundle (the AN/PVS-27 and UTC XII since 0.2.1, with their CGTrader author's permission;
+        // before that players built them with build_<model>.py, which an old install may still hold). An item without
         // its bundle stays out of the game.
         string bundle = template.Properties?.Prefab?.Path ?? "";
         string modFolder = modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
