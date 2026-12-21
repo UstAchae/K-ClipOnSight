@@ -27,6 +27,7 @@
 !/pvs22/ServerSource/
 /pvs22/ServerSource/*
 !/pvs22/ServerSource/PVS22Mod.cs
+!/pvs22/ServerSource/BotRisers.cs
 !/pvs22/ServerSource/UstAchae.ClipOnSight.csproj
 !/pvs22/ServerSource/build.sh
 !/pvs22/ServerSource/bin/

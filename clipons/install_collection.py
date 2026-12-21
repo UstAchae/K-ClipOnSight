@@ -16,10 +16,13 @@ PACKS = {'all': 'cliponsight', 'pvs22': 'cliponsight-pvs22'}
 
 
 def closed():
-    running = subprocess.run(['tasklist'], capture_output=True, text=True, errors='replace').stdout
-    if len(running) < 500: raise SystemExit('tasklist gave nothing; not installing')
-    for exe in ('SPT.Server.exe', 'EscapeFromTarkov.exe'):
-        if exe in running: raise SystemExit(f'{exe} is running; NOT INSTALLED')
+    # by threads, not by name: a crashed server can stay in the list as an empty shell (no threads) until a restart
+    query = "Get-CimInstance Win32_Process | ForEach-Object { $_.Name + '|' + $_.ThreadCount }"
+    lines = subprocess.run(['powershell', '-NoProfile', '-Command', query], capture_output=True, text=True, errors='replace').stdout.split('\n')
+    running = [l.strip().rsplit('|', 1) for l in lines if '|' in l]
+    if len(running) < 20: raise SystemExit('the process list came back empty; not installing')
+    for name, threads in running:
+        if name in ('SPT.Server.exe', 'EscapeFromTarkov.exe') and threads != '0': raise SystemExit(f'{name} is running; NOT INSTALLED')
 
 
 assert (target / 'UstAchae.Collection.dll').is_file(), target
