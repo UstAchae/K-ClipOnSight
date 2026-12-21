@@ -105,7 +105,7 @@ Shader "UstAchae/ClipOn/Thermal"
                 // The way to the screen (the day scope's lens, the game's grading) is a film's curve: darks more than
                 // halved, middles kept, brights held back (measured on the same walls in both modes, 2026-12-21). Its
                 // inverse, so the picture arrives as in the video.
-                float3 colour = GammaToLinearSpace(saturate(v) * lerp(float3(0.84, 1.0, 0.97), float3(0.92, 1.0, 0.99), smoothstep(0.7, 0.9, v)));
+                float3 colour = GammaToLinearSpace(saturate(v) * lerp(float3(0.89, 1.0, 0.98), float3(0.945, 1.0, 0.993), smoothstep(0.7, 0.9, v)));
                 colour = colour / (1.0 - 0.55 * colour) + 0.028 * colour / (colour + 0.02);
                 float2 off = (_ClipOnField.xy - abs(i.uv - 0.5)) / fwidth(i.uv);
                 // The day scope's objective (42 mm) is wider than the clip-on's eyepiece (26 mm): the rest of it looks at the
