@@ -11,7 +11,7 @@ MOUNTS = '5b5f755f86f77447ec5d770e'   # handbook: mounts
 PEACEKEEPER, USD = '5935c25fb3acc3127c3d8cd9', '5696686a4bdc2da3298b456a'
 ID = '67a0c0de52495345000000'
 # name: length in rail slots order, length mm, weight kg (the model's volume in aluminium), width in the grid, roubles, dollars
-SIZES = {'short': (1, 79, 0.056, 1, 5200, 38), 'medium': (2, 111, 0.074, 1, 6300, 46), 'long': (3, 143, 0.091, 2, 7400, 54)}
+SIZES = {'short': (1, 79, 0.056, 1, 2000, 15), 'medium': (2, 111, 0.074, 1, 2500, 18), 'long': (3, 143, 0.091, 2, 3000, 22)}
 CH = {'short': '短', 'medium': '中', 'long': '长'}
 
 base = json.loads(DB.read_text(encoding='utf-8-sig'))[BASE]
