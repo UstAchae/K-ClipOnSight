@@ -11,7 +11,7 @@ namespace UstAchae.PVS22
     // being looked through, the optic camera renders night vision (or thermal, for clip-ons with a
     // "clipon_thermal" marker), and its near plane moves past the clip-on so the housing itself does not fill
     // the scope picture.
-    [BepInPlugin("com.ustachae.cliponsight", "Justachae's Clip-on Sight", "0.3.1")]
+    [BepInPlugin("com.ustachae.cliponsight", "Justachae's Clip-on Sight", "0.3.2")]
     public class PVS22Plugin : BaseUnityPlugin
     {
         const string FrontMarker = "pvs22_front";
@@ -106,6 +106,15 @@ namespace UstAchae.PVS22
                     nightVision.enabled = false;
                     nightVision.On = false;
                     ThermalPicture.Hide(camera);
+                    // A thermal clip-on changed for this one while the scope was not looked through left the scope
+                    // camera's thermal on: the game sets that up anew only for another optic.
+                    ThermalVision left = thermalVisionRef(__instance);
+                    if (left.enabled)
+                    {
+                        left.On = false;
+                        left.enabled = false;
+                        Log.LogInfo("Scope camera's thermal, left on by the clip-on before, switched off for the image tube");
+                    }
                     TubeEffect.Show(camera, front.parent, profile, over);
                     applied = __instance;  // so the optic's own settings come back when the clip-on is gone
                     appliedThermal = false;
