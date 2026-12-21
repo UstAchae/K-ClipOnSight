@@ -11,7 +11,7 @@ namespace UstAchae.PVS22
     // being looked through, the optic camera renders night vision (or thermal, for clip-ons with a
     // "clipon_thermal" marker), and its near plane moves past the clip-on so the housing itself does not fill
     // the scope picture.
-    [BepInPlugin("com.ustachae.cliponsight", "Justachae's Clip-on Sight", "0.2.3")]
+    [BepInPlugin("com.ustachae.cliponsight", "Justachae's Clip-on Sight", "0.2.4")]
     public class PVS22Plugin : BaseUnityPlugin
     {
         const string FrontMarker = "pvs22_front";
@@ -61,7 +61,11 @@ namespace UstAchae.PVS22
             ClipOnPlacement.Patch(harmony);
         }
 
-        void Update() => TubeGain.Keys(gainUp.Value.MainKey, gainDown.Value.MainKey);
+        void Update()
+        {
+            TubeGain.Keys(gainUp.Value.MainKey, gainDown.Value.MainKey);
+            BodyHeat.Track();
+        }
 
         static void AfterOpticLateUpdate(OpticComponentUpdater __instance)
         {
@@ -81,17 +85,29 @@ namespace UstAchae.PVS22
                 if (clipOnThermal != null)
                 {
                     TubeEffect.Hide(camera);
-                    ApplyThermal(__instance, thermalVisionRef(__instance), nightVision, over);
+                    bool own = ThermalPicture.Ready;
+                    ThermalVision game = thermalVisionRef(__instance);
+                    ApplyThermal(__instance, game, nightVision, own ? 1f : over);
+                    if (own)
+                    {
+                        // The game's own finish is not shown: none of its extras either.
+                        game.IsGlitch = game.IsPixelated = game.IsNoisy = game.IsMotionBlurred = game.IsFpsStuck = false;
+                        ThermalPicture.Show(camera, game);
+                    }
                 }
                 else
                 {
                     nightVision.enabled = false;
                     nightVision.On = false;
+                    ThermalPicture.Hide(camera);
                     TubeEffect.Show(camera, front.parent, profile, over);
                     applied = __instance;  // so the optic's own settings come back when the clip-on is gone
                     appliedThermal = false;
                 }
-                MagnificationBlur.Set(camera, front.parent, MagnificationBlur.RadiusFor(profile, profile.RatingFraction(camera.fieldOfView)));
+                // (our thermal picture has its sensor's own pixels, which is all the detail there is)
+                bool sensor = clipOnThermal != null && ThermalPicture.Ready;
+                MagnificationBlur.Set(camera, front.parent, sensor ? 0f : MagnificationBlur.RadiusFor(profile, profile.RatingFraction(camera.fieldOfView)));
+                Reticle.OverPicture(camera);
                 // Clip past whichever end of the clip-on is farther down the optic axis.
                 float clear = Mathf.Max(Vector3.Dot(front.position - cam.position, cam.forward),
                     Vector3.Dot(rear.position - cam.position, cam.forward)) + 0.01f;
@@ -102,6 +118,8 @@ namespace UstAchae.PVS22
                 // Let the game rebuild the optic's own settings (its own night vision, near plane, effects).
                 MagnificationBlur.Set(camera, null, 0f);
                 TubeEffect.Hide(camera);
+                ThermalPicture.Hide(camera);
+                Reticle.Restore();
                 applied = null;
                 cachedOpticRef(__instance) = 0;
                 __instance.CopyComponentFromOptic(sight);

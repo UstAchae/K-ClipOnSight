@@ -47,6 +47,7 @@ namespace UstAchae.PVS22
         static readonly int finalId = Shader.PropertyToID("_FinalRT");
         static CommandBuffer copyHeat, thermalPasses;
         static Material thermalMaterial;
+        static CommandBuffer takeHeat;
 
         Renderer glass;
         Transform clipOn, front, rear, body;
@@ -59,7 +60,7 @@ namespace UstAchae.PVS22
         float checkedAt = -10f;
         int renderedFrame = -10;
         Matrix4x4 viewProjection;
-        RenderTexture raw, picture;
+        RenderTexture raw, picture, heat, sensor;
 
         public static void Attach(Transform clipOn)
         {
@@ -82,6 +83,8 @@ namespace UstAchae.PVS22
         void OnDestroy()
         {
             if (raw != null) { raw.Release(); picture.Release(); }
+            if (heat != null) heat.Release();
+            if (sensor != null) sensor.Release();
         }
 
         void OnWillRenderObject()
@@ -213,6 +216,7 @@ namespace UstAchae.PVS22
             liveCamera.projectionMatrix = liveCamera.CalculateObliqueMatrix(liveCamera.worldToCameraMatrix.inverse.transpose * plane);
             viewProjection = projection * liveCamera.worldToCameraMatrix;
 
+            bool own = thermal && ThermalPicture.Ready;
             if (thermal)
             {
                 if (thermalMaterial == null) thermalMaterial = new Material(ShadersFinder.Find("Hidden/ThermalVision")) { hideFlags = HideFlags.DontSave };
@@ -230,7 +234,12 @@ namespace UstAchae.PVS22
                     thermalPasses.ReleaseTemporaryRT(finalId);
                 }
                 liveCamera.AddCommandBuffer(CameraEvent.BeforeForwardAlpha, copyHeat);
-                liveCamera.AddCommandBuffer(CameraEvent.AfterForwardAlpha, thermalPasses);
+                if (own)
+                {
+                    if (takeHeat == null) takeHeat = new CommandBuffer { name = "clip-on thermal eyepiece" };
+                    ThermalPicture.TakeHeat(takeHeat, ref heat, width, height);
+                }
+                liveCamera.AddCommandBuffer(CameraEvent.AfterForwardAlpha, own ? takeHeat : thermalPasses);
                 Shader.SetGlobalFloat(thermalOnId, 1f);
             }
             // No shadows in this small picture: their maps are redrawn for every camera and were most of its cost.
@@ -247,8 +256,15 @@ namespace UstAchae.PVS22
                 {
                     Shader.SetGlobalFloat(thermalOnId, 0f);
                     liveCamera.RemoveCommandBuffer(CameraEvent.BeforeForwardAlpha, copyHeat);
-                    liveCamera.RemoveCommandBuffer(CameraEvent.AfterForwardAlpha, thermalPasses);
+                    liveCamera.RemoveCommandBuffer(CameraEvent.AfterForwardAlpha, own ? takeHeat : thermalPasses);
                 }
+            }
+            if (own)
+            {
+                // The same sensor and display at 1x; the lens shader cuts the round field, so no edge here.
+                float half = Mathf.Atan(1f / Mathf.Abs(crop.m11 * eye.nonJitteredProjectionMatrix.m11));
+                ThermalPicture.Finish(heat, ref sensor, picture, 2f * Mathf.Rad2Deg * half, Vector2.one);
+                return true;
             }
             if (thermal)
             {

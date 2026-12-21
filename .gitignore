@@ -50,6 +50,8 @@
 /pvs22/UnityProject/Assets/*
 !/pvs22/UnityProject/Assets/Editor/
 !/pvs22/UnityProject/Assets/Editor.meta
+!/pvs22/UnityProject/Assets/Effects/
+!/pvs22/UnityProject/Assets/Effects.meta
 !/pvs22/UnityProject/Assets/PVS22Stubs/
 !/pvs22/UnityProject/Assets/PVS22Stubs.meta
 

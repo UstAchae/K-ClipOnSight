@@ -4,7 +4,7 @@
 # Usage: python make_release.py  ->  dist/JustachaesClipOnSight-<version>.zip
 import json, re, zipfile
 from pathlib import Path
-from mods import MODS, PLUGIN_DLL, PLUGIN_FOLDER, TOP_RAILS, W, server_files, manifest
+from mods import MODS, EFFECTS, PLUGIN_DLL, PLUGIN_FOLDER, TOP_RAILS, W, server_files, manifest
 
 CONVERTER = W / 'converter'
 VERSION = re.search(r'Version \{ get; init; \} = new\("([^"]+)"\)', (W / 'pvs22/ServerSource/PVS22Mod.cs').read_text(encoding='utf-8')).group(1)
@@ -13,7 +13,8 @@ VERSION = re.search(r'Version \{ get; init; \} = new\("([^"]+)"\)', (W / 'pvs22/
 def package(key):
     mod = MODS[key]
     folder = f'SPT_Runtime/user/mods/{mod["folder"]}/'
-    files = {f'BepInEx/plugins/{PLUGIN_FOLDER}/{PLUGIN_DLL.name}': PLUGIN_DLL.read_bytes()}
+    files = {f'BepInEx/plugins/{PLUGIN_FOLDER}/{PLUGIN_DLL.name}': PLUGIN_DLL.read_bytes(),
+             f'BepInEx/plugins/{PLUGIN_FOLDER}/{EFFECTS.name}': EFFECTS.read_bytes()}
     for name, src in server_files(key).items(): files[folder + name] = src.read_bytes()
     for src, name in mod['items'].items(): files[folder + 'db/items/' + name] = src.read_bytes()
     files[folder + 'db/top_rails.json'] = TOP_RAILS.read_bytes()

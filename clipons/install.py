@@ -8,7 +8,7 @@ from pathlib import Path
 
 W = Path(__file__).resolve().parent
 sys.path.insert(0, str(W.parent))
-from mods import MODS, PLUGIN_DLL, PLUGIN_FOLDER, TOP_RAILS, server_files, manifest
+from mods import MODS, EFFECTS, PLUGIN_DLL, PLUGIN_FOLDER, TOP_RAILS, server_files, manifest
 
 ROOT = Path(r'D:/games/SPT-4.1.6')
 CONVERTER = W.parent / 'converter'
@@ -51,3 +51,4 @@ for key, mod in MODS.items():
             copy(CONVERTER / 'templates' / name, folder / 'templates' / name)
     (folder / 'bundles.json').write_text(json.dumps(manifest(key), indent=2), encoding='utf-8')
 copy(PLUGIN_DLL, PLUGINS / PLUGIN_FOLDER / PLUGIN_DLL.name)
+copy(EFFECTS, PLUGINS / PLUGIN_FOLDER / EFFECTS.name)

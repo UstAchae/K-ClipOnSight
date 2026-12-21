@@ -17,6 +17,8 @@ THERMAL_DEPS = BASE_DEPS + ['assets/content/items/mods/scopes/scope_base_trijico
 
 PLUGIN_FOLDER = 'UstAchae-ClipOnSight'
 PLUGIN_DLL = PVS22 / 'package/client/UstAchae.ClipOnSight.Client.dll'
+# the client's own shaders (pvs22/UnityProject, BuildEffects.Build), next to the dll
+EFFECTS = PVS22 / 'package/client/clipon_effects.bundle'
 TOP_RAILS = PVS22 / 'package/db/top_rails.json'
 BUNDLES = CLIPONS / 'package/bundles/ustachae_clipons'
 ITEMS = CLIPONS / 'package/db/items'
