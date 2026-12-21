@@ -60,7 +60,7 @@ Shader "UstAchae/ClipOn/Thermal"
             CGPROGRAM
             #pragma vertex vert_img
             #pragma fragment frag
-            float4 _ClipOnLevel;    // x: the cool end of what is seen, y: 1 / its span (both in degrees), z: time, w: noise in degrees
+            float4 _ClipOnLevel;    // x: the middle of what is seen, y: 1 / its span (both in degrees), z: time, w: noise in degrees
             float4 _ClipOnField;    // xy: half the sensor's field as a share of the picture, z: 1 black hot
             float T(float2 uv) { return tex2Dlod(_MainTex, float4(uv, 0, 0)).r; }
             float4 frag(v2f_img i) : SV_Target
@@ -69,12 +69,14 @@ Shader "UstAchae/ClipOn/Thermal"
                 float here = T(i.uv);
                 float around = (T(i.uv + px * float2(1.5, 0.5)) + T(i.uv + px * float2(-0.5, 1.5)) + T(i.uv + px * float2(-1.5, -0.5)) + T(i.uv + px * float2(0.5, -1.5))) * 0.25;
                 float noise = gauss(cell, floor(_ClipOnLevel.z * 60.0)) + 0.5 * gauss(float2(cell.x, 7.0), 3.0);
-                float s = (here + noise * _ClipOnLevel.w - _ClipOnLevel.x) * _ClipOnLevel.y;
+                float s = 0.5 + (here + noise * _ClipOnLevel.w - _ClipOnLevel.x) * _ClipOnLevel.y;
                 s += clamp((here - around) * _ClipOnLevel.y * 0.4, -0.15, 0.15);
                 // the scene takes part of the display; what is hotter than all of it, the people, the rest of the way
-                float scene = clamp(s, -0.2, 1.0), hot = 1.0 - exp(-max(s - 1.0, 0.0) * 0.8);
-                float v = _ClipOnField.z > 0.5 ? 0.78 - 0.16 * scene - 0.61 * hot : 0.17 + 0.29 * scene + 0.42 * hot;
-                float3 colour = GammaToLinearSpace(saturate(v) * lerp(float3(0.83, 1.0, 0.97), float3(0.92, 1.0, 0.99), smoothstep(0.7, 0.9, v)));
+                float scene = clamp(s, -0.15, 1.0), hot = 1.0 - exp(-max(s - 1.0, 0.0) * 0.8);
+                float v = _ClipOnField.z > 0.5 ? 0.88 - 0.42 * scene - 0.45 * hot : 0.16 + 0.36 * scene + 0.34 * hot;
+                // The day scope's lens and the game's grading halve the light and deepen the tint (measured on three
+                // screenshots, 2026-12-21): both are allowed for, so the picture arrives as in the video.
+                float3 colour = 1.9 * GammaToLinearSpace(saturate(v) * lerp(float3(0.91, 1.0, 0.985), float3(0.96, 1.0, 0.995), smoothstep(0.7, 0.9, v)));
                 float2 off = (_ClipOnField.xy - abs(i.uv - 0.5)) / fwidth(i.uv);
                 return float4(colour * saturate(min(off.x, off.y) + 0.5), 1);
             }

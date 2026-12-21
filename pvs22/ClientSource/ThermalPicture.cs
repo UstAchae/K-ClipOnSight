@@ -16,10 +16,11 @@ namespace UstAchae.PVS22
         const float PixelsPerDegree = 480f / 4.5f, FieldWidth = 6f, FieldHeight = 4.5f;
         const float LagSeconds = 0.010f;     // an uncooled sensor's own
         const float NoiseDegrees = 0.04f;
-        const float LeastSpan = 1.5f;        // the display is never spread over fewer degrees than this
-        // The unit levels by its whole field, of which a day scope at high power shows a small part: a man who fills that
-        // part must not become the scene. The game's surroundings lie within these (degrees over the air).
-        const float MostSpan = 3f, MostCool = 1.5f;
+        const float LeastSpan = 1.2f, MostSpan = 3f;  // degrees the display's range for the scene is spread over
+        // People are left out of the levelling: the unit levels by its whole field, of which a day scope at high power
+        // shows a small part, and a man who fills that part must not become the scene. The game's surroundings stay
+        // under this (degrees over the air).
+        const float SceneTop = 3.5f;
         const float Follow = 0.35f, Period = 0.1f;
         const int Samples = 64;
 
@@ -31,7 +32,7 @@ namespace UstAchae.PVS22
         static Material heatMaterial, bodyMaterial;
         static bool loaded;
         // The gain control, one for the clip-on in use.
-        static float cool, span = LeastSpan, coolWanted, spanWanted = LeastSpan, readAt = -10f, usedAt = -10f;
+        static float middle, span = LeastSpan, middleWanted, spanWanted = LeastSpan, readAt = -10f, usedAt = -10f;
         static bool waiting, fresh, noted;
         static RenderTexture meter;
         static readonly float[] sorted = new float[Samples * Samples];
@@ -188,7 +189,7 @@ namespace UstAchae.PVS22
             Graphics.CopyTexture(now, sensor);
             RenderTexture.ReleaseTemporary(now);
             Meter(sensor, field);
-            heatMaterial.SetVector(levelId, new Vector4(cool, 1f / span, Time.time % 1000f, NoiseDegrees));
+            heatMaterial.SetVector(levelId, new Vector4(middle, 1f / span, Time.time % 1000f, NoiseDegrees));
             heatMaterial.SetVector(fieldId, new Vector4(field.x, field.y, PVS22Plugin.BlackHot ? 1f : 0f, 0f));
             Graphics.Blit(sensor, destination, heatMaterial, 2);
         }
@@ -199,7 +200,7 @@ namespace UstAchae.PVS22
             if (time - usedAt > 0.5f) { fresh = true; noted = false; }
             usedAt = time;
             float follow = 1f - Mathf.Exp(-Time.unscaledDeltaTime / Follow);
-            cool = Mathf.Lerp(cool, coolWanted, follow);
+            middle = Mathf.Lerp(middle, middleWanted, follow);
             span = Mathf.Lerp(span, spanWanted, follow);
             if (waiting && time - readAt < 1f || time - readAt < Period) return;
             readAt = time;
@@ -219,13 +220,17 @@ namespace UstAchae.PVS22
             if (seen.Length < sorted.Length) return;
             for (int i = 0; i < sorted.Length; i++) sorted[i] = float.IsNaN(seen[i]) ? 0f : seen[i];
             System.Array.Sort(sorted);
-            coolWanted = Mathf.Min(sorted[sorted.Length * 2 / 100], MostCool);
-            // Three quarters of the view set the span, so what is hotter than the scene stands out of it.
-            spanWanted = Mathf.Clamp((sorted[sorted.Length * 3 / 4] - coolWanted) * 1.35f, LeastSpan, MostSpan);
-            if (fresh) { fresh = false; cool = coolWanted; span = spanWanted; }
+            int scene = System.Array.BinarySearch(sorted, SceneTop);
+            if (scene < 0) scene = ~scene;
+            if (scene >= sorted.Length / 25)
+            {
+                middleWanted = sorted[scene / 2];
+                spanWanted = Mathf.Clamp((sorted[scene * 95 / 100] - sorted[scene * 5 / 100]) * 1.15f, LeastSpan, MostSpan);
+            }
+            if (fresh) { fresh = false; middle = middleWanted; span = spanWanted; }
             if (noted) return;
             noted = true;
-            PVS22Plugin.Log.LogInfo($"Thermal clip-on: seen from {sorted[0]:F1} to {sorted[sorted.Length - 1]:F1} degrees over the air (middle {sorted[sorted.Length / 2]:F1}); display from {coolWanted:F1} over {spanWanted:F1}");
+            PVS22Plugin.Log.LogInfo($"Thermal clip-on: seen from {sorted[0]:F1} to {sorted[sorted.Length - 1]:F1} degrees over the air ; the scene's middle {middleWanted:F1}, spread over {spanWanted:F1}");
         }
     }
 }
