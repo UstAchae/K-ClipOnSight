@@ -61,6 +61,7 @@ namespace UstAchae.PVS22
         ThermalVision game;
         CommandBuffer surfaces, take;
         RenderTexture heat, sensor;
+        bool probed;
 
         public static bool Ready
         {
@@ -161,12 +162,14 @@ namespace UstAchae.PVS22
 
         void OnPreRender()
         {
-            if (take != null) TakeHeat(scope, surfaces, take, ref heat, scope.pixelWidth, scope.pixelHeight);
+            if (take == null) return;
+            probed = HeatProbe.Scope.Due();
+            TakeHeat(scope, surfaces, take, ref heat, scope.pixelWidth, scope.pixelHeight, probed ? HeatProbe.Scope : null);
         }
 
         // The degrees over the air of every point the camera sees, into heat. surfaces runs right after the G-buffer is
         // drawn and keeps its normals and gloss (before the game's own decals are painted into it), cb once all is drawn.
-        public static void TakeHeat(Camera camera, CommandBuffer surfaces, CommandBuffer cb, ref RenderTexture heat, int width, int height)
+        public static void TakeHeat(Camera camera, CommandBuffer surfaces, CommandBuffer cb, ref RenderTexture heat, int width, int height, HeatProbe probe)
         {
             Ensure(ref heat, width, height, "clip-on heat");
             surfaces.Clear();
@@ -174,6 +177,7 @@ namespace UstAchae.PVS22
             surfaces.GetTemporaryRT(specularId, width, height, 0, FilterMode.Point, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
             surfaces.Blit(BuiltinRenderTextureType.GBuffer2, normalsId);
             surfaces.Blit(BuiltinRenderTextureType.GBuffer1, specularId);
+            probe?.AfterSurfaces(surfaces, heatMaterial);
             cb.Clear();
             cb.SetGlobalMatrix(toWorldId, (GL.GetGPUProjectionMatrix(camera.projectionMatrix, true) * camera.worldToCameraMatrix).inverse);
             cb.SetGlobalVector(eyeId, camera.transform.position);
@@ -182,6 +186,7 @@ namespace UstAchae.PVS22
             cb.ClearRenderTarget(false, true, Color.clear);
             BodyHeat.Draw(cb, bodyMaterial);
             cb.Blit(BuiltinRenderTextureType.CameraTarget, heat, heatMaterial, 0);
+            probe?.AfterAll(cb, heatMaterial);
             cb.ReleaseTemporaryRT(bodyId);
             cb.ReleaseTemporaryRT(normalsId);
             cb.ReleaseTemporaryRT(specularId);
@@ -190,6 +195,7 @@ namespace UstAchae.PVS22
         void OnRenderImage(RenderTexture source, RenderTexture destination)
         {
             if (heat == null) { Graphics.Blit(source, destination); return; }
+            if (probed) { probed = false; HeatProbe.Scope.Report(heat); }
             float fov = Mathf.Max(scope.fieldOfView, 0.1f);
             Surroundings.Watch(heatMaterial, 3);
             Finish(heat, ref sensor, destination, fov, Field(fov, scope.aspect), Haze);

@@ -48,6 +48,7 @@ namespace UstAchae.PVS22
         static CommandBuffer copyHeat, thermalPasses;
         static Material thermalMaterial;
         static CommandBuffer takeSurfaces, takeHeat;
+        static CommandBuffer switchOn, switchOff;
 
         Renderer glass;
         Transform clipOn, front, rear, body;
@@ -216,7 +217,7 @@ namespace UstAchae.PVS22
             liveCamera.projectionMatrix = liveCamera.CalculateObliqueMatrix(liveCamera.worldToCameraMatrix.inverse.transpose * plane);
             viewProjection = projection * liveCamera.worldToCameraMatrix;
 
-            bool own = thermal && ThermalPicture.Ready;
+            bool own = thermal && ThermalPicture.Ready, probed = false;
             if (thermal)
             {
                 if (thermalMaterial == null) thermalMaterial = new Material(ShadersFinder.Find("Hidden/ThermalVision")) { hideFlags = HideFlags.DontSave };
@@ -237,11 +238,22 @@ namespace UstAchae.PVS22
                 if (own)
                 {
                     if (takeHeat == null) { takeHeat = new CommandBuffer { name = "clip-on thermal eyepiece" }; takeSurfaces = new CommandBuffer { name = "clip-on eyepiece surfaces" }; }
-                    ThermalPicture.TakeHeat(liveCamera, takeSurfaces, takeHeat, ref heat, width, height);
+                    ThermalPicture.TakeHeat(liveCamera, takeSurfaces, takeHeat, ref heat, width, height, (probed = HeatProbe.Eyepiece.Due()) ? HeatProbe.Eyepiece : null);
                 }
                 if (own) liveCamera.AddCommandBuffer(CameraEvent.AfterGBuffer, takeSurfaces);
                 liveCamera.AddCommandBuffer(CameraEvent.AfterForwardAlpha, own ? takeHeat : thermalPasses);
                 Shader.SetGlobalFloat(thermalOnId, 1f);
+                // The switch is also thrown among this camera's own commands. Set only from here, the floor came out as
+                // its bare colour (5 degrees too warm on light tiles), as if drawn with the switch off (2026-12-21).
+                if (switchOn == null)
+                {
+                    switchOn = new CommandBuffer { name = "PVS22 thermal switch on" };
+                    switchOn.SetGlobalFloat(thermalOnId, 1f);
+                    switchOff = new CommandBuffer { name = "PVS22 thermal switch off" };
+                    switchOff.SetGlobalFloat(thermalOnId, 0f);
+                }
+                liveCamera.AddCommandBuffer(CameraEvent.BeforeGBuffer, switchOn);
+                liveCamera.AddCommandBuffer(CameraEvent.AfterEverything, switchOff);
             }
             // No shadows in this small picture: their maps are redrawn for every camera and were most of its cost.
             float shadowDistance = QualitySettings.shadowDistance;
@@ -256,6 +268,8 @@ namespace UstAchae.PVS22
                 if (thermal)
                 {
                     Shader.SetGlobalFloat(thermalOnId, 0f);
+                    liveCamera.RemoveCommandBuffer(CameraEvent.BeforeGBuffer, switchOn);
+                    liveCamera.RemoveCommandBuffer(CameraEvent.AfterEverything, switchOff);
                     liveCamera.RemoveCommandBuffer(CameraEvent.BeforeForwardAlpha, copyHeat);
                     if (own) liveCamera.RemoveCommandBuffer(CameraEvent.AfterGBuffer, takeSurfaces);
                     liveCamera.RemoveCommandBuffer(CameraEvent.AfterForwardAlpha, own ? takeHeat : thermalPasses);
@@ -263,6 +277,7 @@ namespace UstAchae.PVS22
             }
             if (own)
             {
+                if (probed) HeatProbe.Eyepiece.Report(heat);
                 // The same sensor and display at 1x; the lens shader cuts the round field, so no edge here.
                 float half = Mathf.Atan(1f / Mathf.Abs(crop.m11 * eye.nonJitteredProjectionMatrix.m11));
                 ThermalPicture.Finish(heat, ref sensor, picture, 2f * Mathf.Rad2Deg * half, Vector2.one);

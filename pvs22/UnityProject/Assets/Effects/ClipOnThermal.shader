@@ -125,5 +125,15 @@ Shader "UstAchae/ClipOn/Thermal"
             float4 frag(v2f_img i) : SV_Target { return float4(clamp(tex2D(_MainTex, i.uv).rgb, 0.0, 4.0), 1); }
             ENDCG
         }
+        // 4: evidence for the log: the game's heat, and whether its thermal switch is on
+        Pass
+        {
+            CGPROGRAM
+            #pragma vertex vert_img
+            #pragma fragment frag
+            float _ThermalVisionOn;
+            float4 frag(v2f_img i) : SV_Target { return float4(dot(max(tex2D(_MainTex, i.uv).rgb, 0), float3(0.2126, 0.7152, 0.0722)), _ThermalVisionOn, 0, 1); }
+            ENDCG
+        }
     }
 }
