@@ -9,10 +9,12 @@ namespace UstAchae.PVS22
     // same weapon: a magnified optic, a red dot or holographic sight, or, with no sight in them, the rings or
     // riser that would carry one. Runs whenever a mod goes into or out of any slot, so the order in which the
     // weapon is assembled does not matter. With nothing behind it the clip-on stays where the prefab put it.
+    // On a riser, or a stack of them, the lowest one slides and carries the rest.
     static class ClipOnPlacement
     {
         const string FrontMarker = "pvs22_front";
         const string MeshNode = "an_pvs22_LOD0";
+        const string RiserMarker = "clipon_riser";
         const float Gap = 0.001f;
         // How far the clip-on may slide from its slot: forward slots that only take lasers (an M14 chassis' front
         // rail, a handguard's front top rail) can sit well ahead of the optic, so the backward reach is long.
@@ -39,6 +41,7 @@ namespace UstAchae.PVS22
             public Vector3[] Baked;
             public float NearZ;   // rear end (toward the shooter) with no shift applied
             public float MidZ;    // middle of the body with no shift applied
+            public bool Riser;    // carries a clip-on, whose own rig looks after the re-fits
             int weaponId, partCount, nextCheck;
 
             // A weapon view is built branch by branch (the clip-on goes into its handguard before the handguard
@@ -57,6 +60,7 @@ namespace UstAchae.PVS22
                     weaponId = 0;
                     return;
                 }
+                if (Riser) { weaponId = weapon.GetInstanceID(); return; }
                 int parts = weapon.GetComponentsInChildren<Transform>(true).Length;
                 if (weapon.GetInstanceID() == weaponId && parts == partCount) return;
                 weaponId = weapon.GetInstanceID();
@@ -133,9 +137,11 @@ namespace UstAchae.PVS22
             List<Transform> clipOns = null;
             foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
             {
-                if (t.name != FrontMarker || t.parent == null) continue;
+                if (t.parent == null || t.name != FrontMarker && t.name != RiserMarker) continue;
                 if (removed != null && t.IsChildOf(removed)) continue;
-                (clipOns ??= new List<Transform>()).Add(t.parent);
+                // A riser is back at its slot unless a clip-on on it is fitted below.
+                if (t.name == RiserMarker) { Rig own = weapon != null ? GetRig(t.parent) : null; if (own != null) { own.Riser = true; Shift(own, 0f); } }
+                else (clipOns ??= new List<Transform>()).Add(t.parent);
             }
             if (clipOns == null) return;
 
@@ -148,11 +154,31 @@ namespace UstAchae.PVS22
                 // Not on a weapon yet (a handguard being assembled, a pooled view): leave it where it is; the rig
                 // re-fits once the weapon is complete.
                 if (rig == null || weapon == null) continue;
+                // The lowest riser under it, and the rear end of whatever in the stack reaches farthest back.
+                Shift(rig, 0f);
+                Transform lowest = clipOn;
+                Rig moved = rig;
+                float nearZ = rig.NearZ;
+                for (Transform riser = RiserUnder(clipOn); riser != null; riser = RiserUnder(riser))
+                {
+                    Rig next = GetRig(riser);
+                    if (next == null) break;
+                    nearZ = Mathf.Min(nearZ + riser.InverseTransformPoint(lowest.position).z, next.NearZ);
+                    lowest = riser;
+                    moved = next;
+                }
                 float shift = 0f;
-                bool found = FrontOfSightBehind(clipOn, rig, sights, out float sightFront);
-                if (found) shift = Mathf.Clamp(sightFront + Gap - rig.NearZ, MinShift, MaxShift);
-                Shift(rig, shift);
+                bool found = FrontOfSightBehind(lowest, moved, sights, out float sightFront);
+                if (found) shift = Mathf.Clamp(sightFront + Gap - nearZ, MinShift, MaxShift);
+                Shift(moved, shift);
             }
+        }
+
+        // The riser whose slot this item sits in, if any.
+        static Transform RiserUnder(Transform item)
+        {
+            Transform slot = item.parent, owner = slot != null ? slot.parent : null;
+            return owner != null && owner.Find(RiserMarker) != null ? owner : null;
         }
 
         static void Shift(Rig rig, float shift)

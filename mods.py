@@ -12,6 +12,7 @@ REPO = 'UstAchae/K-ClipOnSight'
 PVS22, CLIPONS = W / 'pvs22', W / 'clipons'
 
 BASE_DEPS = ['shaders', 'cubemaps', 'assets/systems/effects/opticsight/opticsightsmasks.bundle']
+RISER_DEPS = ['shaders', 'cubemaps']
 THERMAL_DEPS = BASE_DEPS + ['assets/content/items/mods/scopes/scope_base_trijicon_reap-ir.bundle',
                             'assets/systems/effects/nightvision.bundle', 'assets/systems/effects/nightvision/mask_nv_textures']
 
@@ -22,20 +23,23 @@ EFFECTS = PVS22 / 'package/client/clipon_effects.bundle'
 TOP_RAILS = PVS22 / 'package/db/top_rails.json'
 BUNDLES = CLIPONS / 'package/bundles/ustachae_clipons'
 ITEMS = CLIPONS / 'package/db/items'
+# the Picatinny risers (clipons/prepare_risers.py), by the same author and under the same permission as the UTC XII
+RISERS = [f'riser_{n}{c}' for c in ('', '_fde') for n in ('short', 'medium', 'long')]
+RISER_BUNDLES = {f'ustachae_risers/{r}.bundle': (CLIPONS / f'package/bundles/ustachae_risers/{r}.bundle', RISER_DEPS) for r in RISERS}
 
 # key: the mod's folder, its server assembly (built by pvs22/ServerSource/build.sh into bin/Release/<key>/),
 # its items (catalog file -> name under db/items/), its bundles (bundle key -> built file, dependencies), whether
 # it is published, the bundles its release ships, and its players' build scripts (script -> the bundles it writes).
 MODS = {
     'all': {'folder': 'UstAchae-ClipOnSight', 'assembly': 'UstAchae.ClipOnSight', 'public': True,
-            'items': {ITEMS / f'{n}.json': f'{n}.json' for n in ('pvs27', 'pvs27_fde', 'pvs30', 'utc', 'utc_fde')},
+            'items': {ITEMS / f'{n}.json': f'{n}.json' for n in ['pvs27', 'pvs27_fde', 'pvs30', 'utc', 'utc_fde'] + RISERS},
             'bundles': {'ustachae_clipons/pvs27.bundle': (BUNDLES / 'pvs27.bundle', BASE_DEPS),
                         'ustachae_clipons/pvs27_fde.bundle': (BUNDLES / 'pvs27_fde.bundle', BASE_DEPS),
                         'ustachae_clipons/pvs30.bundle': (BUNDLES / 'pvs30.bundle', BASE_DEPS),
                         'ustachae_clipons/utc.bundle': (BUNDLES / 'utc.bundle', THERMAL_DEPS),
-                        'ustachae_clipons/utc_fde.bundle': (BUNDLES / 'utc_fde.bundle', THERMAL_DEPS)},
+                        'ustachae_clipons/utc_fde.bundle': (BUNDLES / 'utc_fde.bundle', THERMAL_DEPS), **RISER_BUNDLES},
             'shipped': ['ustachae_clipons/pvs27.bundle', 'ustachae_clipons/pvs27_fde.bundle', 'ustachae_clipons/pvs30.bundle',
-                        'ustachae_clipons/utc.bundle', 'ustachae_clipons/utc_fde.bundle'],
+                        'ustachae_clipons/utc.bundle', 'ustachae_clipons/utc_fde.bundle', *RISER_BUNDLES],
             'scripts': {}},
     'pvs22': {'folder': 'UstAchae-ClipOnSight-PVS22', 'assembly': 'UstAchae.ClipOnSight.PVS22', 'public': False,
               'items': {PVS22 / 'package/db/pvs22.json': 'pvs22.json'},

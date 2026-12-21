@@ -10,14 +10,14 @@ using UnityEngine.Rendering;
 public static class ClipOnBuilder {
  const string Src="Assets/ClipOnSource",Gen="Assets/ClipOnGenerated",Out="D:/games/SPT-4.1.6/.codex-work/EFTClipOnSight/clipons/built";
  [Serializable] public class Info {public string key;public float axisHeight,frontZ,rearZ,lensZ,lensRadius,objectiveZ,fov;public bool thermal;public float[] boundsMin,boundsMax;}
- static Vector3[] R3(BinaryReader r,int n){var a=new Vector3[n];for(int i=0;i<n;i++)a[i]=new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());return a;}
- static Vector2[] R2(BinaryReader r,int n){var a=new Vector2[n];for(int i=0;i<n;i++)a[i]=new Vector2(r.ReadSingle(),r.ReadSingle());return a;}
- static Texture2D Import(string path,TextureImporterType type,bool srgb){
+ internal static Vector3[] R3(BinaryReader r,int n){var a=new Vector3[n];for(int i=0;i<n;i++)a[i]=new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());return a;}
+ internal static Vector2[] R2(BinaryReader r,int n){var a=new Vector2[n];for(int i=0;i<n;i++)a[i]=new Vector2(r.ReadSingle(),r.ReadSingle());return a;}
+ internal static Texture2D Import(string path,TextureImporterType type,bool srgb){
   var im=(TextureImporter)AssetImporter.GetAtPath(path);
   im.textureType=type;im.sRGBTexture=srgb;im.mipmapEnabled=true;im.wrapMode=TextureWrapMode.Repeat;im.anisoLevel=4;im.maxTextureSize=2048;im.SaveAndReimport();
   return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
  }
- static Texture2D Flat(string gen,string name,Color c,bool linear){
+ internal static Texture2D Flat(string gen,string name,Color c,bool linear){
   var t=new Texture2D(4,4,TextureFormat.RGBA32,true,linear){name=name};t.SetPixels(Enumerable.Repeat(c,16).ToArray());t.Apply(true,false);
   AssetDatabase.CreateAsset(t,gen+"/"+name+".asset");return t;
  }

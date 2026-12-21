@@ -33,7 +33,7 @@ public record ModMetadata : IModMetadata
 #endif
     public string Author { get; init; } = "UstAchae";
     public List<string>? Contributors { get; init; }
-    public SemanticVersioning.Version Version { get; init; } = new("0.2.1");
+    public SemanticVersioning.Version Version { get; init; } = new("0.3.0");
     public SemanticVersioning.Range SptVersion { get; init; } = new("~4.1.6");
     public bool HasPrepatcher { get; init; }
     public List<string>? Incompatibilities { get; init; }
@@ -70,9 +70,32 @@ public class PVS22Mod(
         // This mod's clip-on and its colour variants (db/items/*.json), all built the same way.
         var catalogs = Directory.GetFiles(System.IO.Path.Combine(modPath, "db", "items"), "*.json").OrderBy(f => f);
         var clipOns = new List<MongoId>();
-        foreach (string file in catalogs) if (LoadItem(file, options, topRails) is MongoId id) clipOns.Add(id);
+        foreach (string file in catalogs)
+            if (LoadItem(file, options, topRails) is MongoId id && !riserLengths.ContainsKey(id)) clipOns.Add(id);
         AddConflicts(clipOns);
+        FillRisers(clipOns);
         return Task.CompletedTask;
+    }
+
+    // The Picatinny risers loaded here, with their length (1 short, 2 medium, 3 long).
+    readonly Dictionary<MongoId, int> riserLengths = [];
+    const string RiserPrefix = "ustachae_riser_", AnPvs22 = "67a0c0de5056532200000001";
+
+    // What goes on top of a riser (the user's rule): clip-on sights, and risers no longer than itself, so a stack
+    // narrows upwards. The AN/PVS-22 is another mod and may load before this one or after it, so each adds it.
+    void FillRisers(List<MongoId> clipOns)
+    {
+        foreach (var item in templateTable.Items.Values)
+        {
+            if (item.Name?.StartsWith(RiserPrefix) != true) continue;
+            var filter = item.Properties?.Slots?.FirstOrDefault()?.Properties?.Filters?.FirstOrDefault()?.Filter;
+            if (filter is null) continue;
+            foreach (var id in clipOns) filter.Add(id);
+            var pvs22 = new MongoId(AnPvs22);
+            if (templateTable.Items.ContainsKey(pvs22)) filter.Add(pvs22);
+            if (!riserLengths.TryGetValue(item.Id, out int length)) continue;
+            foreach (var (id, other) in riserLengths) if (other <= length) filter.Add(id);
+        }
     }
 
     MongoId? LoadItem(string file, JsonSerializerOptions options, Dictionary<string, Dictionary<string, bool>> topRails)
@@ -124,6 +147,7 @@ public class PVS22Mod(
             return null;
         }
 
+        if (catalog["riserLength"] is JsonNode length) riserLengths[template.Id] = length.GetValue<int>();
         int slots = AddToTopRails(template.Id, topRails);
         AddListing(template.Id, catalog["listing"]!.AsObject(), name);
         logger.Success($"{name} loaded, fits {slots} rail slots");
@@ -240,7 +264,7 @@ public class PVS22Mod(
             Template = pvs,
             ParentId = "hideout",
             SlotId = "hideout",
-            Upd = new Upd { UnlimitedCount = true, StackObjectsCount = 999999, BuyRestrictionMax = 2, BuyRestrictionCurrent = 0 }
+            Upd = new Upd { UnlimitedCount = true, StackObjectsCount = 999999, BuyRestrictionMax = riserLengths.ContainsKey(pvs) ? 6 : 2, BuyRestrictionCurrent = 0 }
         });
         trader.Assort.BarterScheme[assortId] =
         [

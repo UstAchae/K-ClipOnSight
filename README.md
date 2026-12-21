@@ -14,6 +14,8 @@ Clip-on night vision and thermal sights for SPT 4.1.6. They mount on the rail in
 | AN/PVS-27 MUNS 马格南通用夜视瞄具（黑色、沙色） | 夜视（P43 绿色荧光屏） | 3 到 20 倍 | 长 221 mm，1.42 kg，视场 10° | **随模组附带** |
 | Trijicon UTC XII 通用夹式热成像瞄具（黑色、沙色） | 白热/黑热热成像 | 最高 10 倍 | 长 158 mm，0.57 kg，视场 6°×4.5° | **随模组附带** |
 
+**导轨增高座**（短 79 mm、中 111 mm、长 143 mm，黑色、沙色）：把夹式瞄具垫高 13 mm，UTC XII 的中心高从 32 mm 升到 45 mm，与 EXPS3 这类全息或红点对齐。可装的槽位与夹式瞄具相同，上面可以装夹式瞄具，也可以叠加同样长度或更短的增高座。
+
 物品都在 Peacekeeper 一级出售，也可以在跳蚤市场买到。
 
 ## 安装
@@ -68,6 +70,7 @@ Clip-on night vision and thermal sights for SPT 4.1.6. They mount on the rail in
 | AN/PVS-30 | [3D Military Assets（3DMA）：KAC AN/PVS-30 Night Vision Device](https://www.3dmilitaryassets.com/products/kac-an-pvs-30-night-vision-device) | 作者按 3DMA Personal 许可购买；该许可允许用于免费的塔科夫模组 | 模型由 3DMA（www.3dmilitaryassets.com）制作，随模组附带 |
 | AN/PVS-27 | [CGTrader：PVS27 Magnum Universal Night Sight](https://www.cgtrader.com/3d-models/military/other/pvs27-magnum-universal-night-sight) | CGTrader Royalty Free；作者 Akinaro 同意用于模组（2026-11-26） | 含黑色和沙色贴图；模型由 Akinaro 制作，以游戏资源包形式随模组附带 |
 | Trijicon UTC XII | [CGTrader：UTCx Thermal Weapon Sight](https://www.cgtrader.com/3d-models/military/other/utcx-thermal-weapon-sight) | CGTrader Royalty Free；作者 Akinaro 同意用于模组（2026-11-26） | 原模型是 UTCx，本模组按 UTC XII 的参数使用；含黑色和沙色贴图；模型由 Akinaro 制作，以游戏资源包形式随模组附带 |
+| 导轨增高座 | [CGTrader：Picatinny Rail Deck](https://www.cgtrader.com/free-3d-models/military/other/picatinny-rail-deck) | CGTrader Royalty Free（no AI），免费；作者同样是 Akinaro |
 
 模型的版权归各自作者所有。请勿从本模组提取或转发任何模型。感谢 3DMA 和 Akinaro。
 

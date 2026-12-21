@@ -57,6 +57,9 @@
 
 /clipons/*
 !/clipons/items.py
+!/clipons/prepare_risers.py
+!/clipons/finalize_risers.py
+!/clipons/make_riser_catalogs.py
 !/clipons/prepare.py
 !/clipons/native_look.py
 !/clipons/finalize_clipons.py
@@ -73,6 +76,7 @@
 !/clipons/package/bundles/ustachae_clipons/pvs30.bundle
 !/clipons/package/bundles/ustachae_clipons/utc.bundle
 !/clipons/package/bundles/ustachae_clipons/utc_fde.bundle
+!/clipons/package/bundles/ustachae_risers/
 !/clipons/package/bundles.json
 !/clipons/package/db/
 

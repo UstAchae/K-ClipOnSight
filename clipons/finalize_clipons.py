@@ -107,54 +107,58 @@ def point_lens_at_metal_cube(o, t):
     t['m_SavedProperties']['m_TexEnvs'] = tex
     o.save_typetree(t)
 
-manifest = []
-for key, cfg in ITEMS.items():
-    bundle_key = f'ustachae_clipons/{key}.bundle'
-    built = env.load_file((W / 'built' / bundle_key).read_bytes(), name=bundle_key)
-    done = set()
-    for o in refs.objects(built):
-        if o.type.name == 'Material':
-            t = o.read_typetree()
-            kind = t['m_Name'].replace('mat_', '')  # CreateAsset renamed them after the asset file
-            if kind in ('live', 'tube', 'blur'): continue  # keep their own shaders from the bundle
-            if kind in ('glass', 'eyeglass', 'backstop'):  # our coated-lens shader
-                point_lens_at_metal_cube(o, t); done.add(kind); continue
-            finalize_material(o, t, kind, {'body': BODY, 'glass': GLASS}.get(kind))
-            done.add(kind)
-        elif o.type.name == 'MonoBehaviour' and cfg['thermal']:
-            t = o.read_typetree()
-            if 'ThermalVisionUtilities' not in t: continue
-            source_tree, source_file = reap_thermal
-            for field in THERMAL_FIELDS: t[field] = remap(source_tree[field], source_file, o.assets_file)
-            t['ThermalVision'] = 1
-            # The UTC XII against the REAP-IR it borrows from: 60 Hz (the REAP-IR is stuck at 35 fps), a quieter
-            # sensor (NETD < 50 mK; half the noise), only a short microbolometer smear (motion blur 0.6 -> 0.2),
-            # and none of the older sight's glitching. White hot (palette 2) stays as the REAP-IR has it.
-            t['ThermalVisionIsFpsStuck'] = 0
-            t['ThermalVisionIsGlitch'] = 0
-            t['ThermalVisionUtilities']['NoiseParameters']['NoiseIntensity'] *= 0.5
-            t['MotionBlurUtilities']['BlurAmount'] = 0.2
-            assert t['ThermalVisionUtilities']['CurrentRampPalette'] == 2  # WhiteHot
-            o.save_typetree(t)
-            done.add('thermal')
-    expected = {'body', 'glass', 'eyeglass', 'backstop'} | ({'thermal'} if cfg['thermal'] else set())  # no sight lens: not a sight
-    assert done == expected, (key, done)
+def main():
+    manifest = []
+    for key, cfg in ITEMS.items():
+        bundle_key = f'ustachae_clipons/{key}.bundle'
+        built = env.load_file((W / 'built' / bundle_key).read_bytes(), name=bundle_key)
+        done = set()
+        for o in refs.objects(built):
+            if o.type.name == 'Material':
+                t = o.read_typetree()
+                kind = t['m_Name'].replace('mat_', '')  # CreateAsset renamed them after the asset file
+                if kind in ('live', 'tube', 'blur'): continue  # keep their own shaders from the bundle
+                if kind in ('glass', 'eyeglass', 'backstop'):  # our coated-lens shader
+                    point_lens_at_metal_cube(o, t); done.add(kind); continue
+                finalize_material(o, t, kind, {'body': BODY, 'glass': GLASS}.get(kind))
+                done.add(kind)
+            elif o.type.name == 'MonoBehaviour' and cfg['thermal']:
+                t = o.read_typetree()
+                if 'ThermalVisionUtilities' not in t: continue
+                source_tree, source_file = reap_thermal
+                for field in THERMAL_FIELDS: t[field] = remap(source_tree[field], source_file, o.assets_file)
+                t['ThermalVision'] = 1
+                # The UTC XII against the REAP-IR it borrows from: 60 Hz (the REAP-IR is stuck at 35 fps), a quieter
+                # sensor (NETD < 50 mK; half the noise), only a short microbolometer smear (motion blur 0.6 -> 0.2),
+                # and none of the older sight's glitching. White hot (palette 2) stays as the REAP-IR has it.
+                t['ThermalVisionIsFpsStuck'] = 0
+                t['ThermalVisionIsGlitch'] = 0
+                t['ThermalVisionUtilities']['NoiseParameters']['NoiseIntensity'] *= 0.5
+                t['MotionBlurUtilities']['BlurAmount'] = 0.2
+                assert t['ThermalVisionUtilities']['CurrentRampPalette'] == 2  # WhiteHot
+                o.save_typetree(t)
+                done.add('thermal')
+        expected = {'body', 'glass', 'eyeglass', 'backstop'} | ({'thermal'} if cfg['thermal'] else set())  # no sight lens: not a sight
+        assert done == expected, (key, done)
 
-    out = W / 'package/bundles' / bundle_key
-    out.parent.mkdir(parents=True, exist_ok=True)
-    for name, f in list(built.files.items()):
-        if str(name).endswith('.resS'): built.files[name] = refs.Stored(f.bytes, getattr(f, 'flags', 0))
-    out.write_bytes(built.save(packer='lz4'))
-    manifest.append({'key': bundle_key, 'dependencyKeys': DEPENDENCIES + (THERMAL_DEPENDENCIES if cfg['thermal'] else [])})
+        out = W / 'package/bundles' / bundle_key
+        out.parent.mkdir(parents=True, exist_ok=True)
+        for name, f in list(built.files.items()):
+            if str(name).endswith('.resS'): built.files[name] = refs.Stored(f.bytes, getattr(f, 'flags', 0))
+        out.write_bytes(built.save(packer='lz4'))
+        manifest.append({'key': bundle_key, 'dependencyKeys': DEPENDENCIES + (THERMAL_DEPENDENCIES if cfg['thermal'] else [])})
 
-    check = UnityPy.Environment().load_file(out.read_bytes(), name=bundle_key)
-    for o in refs.objects(check):
-        if o.type.name == 'Material':
-            t = o.read_typetree()
-            if t['m_Name'] in ('mat_glass', 'mat_eyeglass', 'mat_backstop', 'mat_tube', 'mat_blur'):
-                assert t['m_Shader']['m_FileID'] == 0 and t['m_Shader']['m_PathID'], 'own shader must be in the bundle'
-            else:
-                assert t['m_Shader']['m_FileID'] and o.assets_file.externals[t['m_Shader']['m_FileID'] - 1].path == refs.SHADERS
-    print('CLIPON_FINALIZE_PASS', key, out.stat().st_size)
+        check = UnityPy.Environment().load_file(out.read_bytes(), name=bundle_key)
+        for o in refs.objects(check):
+            if o.type.name == 'Material':
+                t = o.read_typetree()
+                if t['m_Name'] in ('mat_glass', 'mat_eyeglass', 'mat_backstop', 'mat_tube', 'mat_blur'):
+                    assert t['m_Shader']['m_FileID'] == 0 and t['m_Shader']['m_PathID'], 'own shader must be in the bundle'
+                else:
+                    assert t['m_Shader']['m_FileID'] and o.assets_file.externals[t['m_Shader']['m_FileID'] - 1].path == refs.SHADERS
+        print('CLIPON_FINALIZE_PASS', key, out.stat().st_size)
 
-(W / 'package/bundles.json').write_text(json.dumps({'manifest': manifest}, indent=2), encoding='utf-8')
+    (W / 'package/bundles.json').write_text(json.dumps({'manifest': manifest}, indent=2), encoding='utf-8')
+
+
+if __name__ == '__main__': main()
