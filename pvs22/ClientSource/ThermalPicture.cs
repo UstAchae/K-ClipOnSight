@@ -44,9 +44,11 @@ namespace UstAchae.PVS22
         static readonly float[] sorted = new float[Samples * Samples];
         static readonly System.Action<AsyncGPUReadbackRequest> onRead = Read;
 
-        // White hot or black hot, turned over by either key while aiming through the clip-on (the unit has both).
+        // White hot or black hot, turned over by either key while aiming through the clip-on (the unit has both),
+        // with a magnified scope behind it or a holographic sight, a red dot or nothing (the eyepiece, drawn every
+        // other frame).
         static float shownAt = -10f;
-        public static bool InScope => Time.unscaledTime - shownAt < 0.1f;
+        public static bool InView => Time.unscaledTime - shownAt < 0.25f;
 
         public static void Keys(KeyCode one, KeyCode other)
         {
@@ -188,7 +190,6 @@ namespace UstAchae.PVS22
         void OnRenderImage(RenderTexture source, RenderTexture destination)
         {
             if (heat == null) { Graphics.Blit(source, destination); return; }
-            shownAt = Time.unscaledTime;
             float fov = Mathf.Max(scope.fieldOfView, 0.1f);
             Surroundings.Watch(heatMaterial, 3);
             Finish(heat, ref sensor, destination, fov, Field(fov, scope.aspect), Haze);
@@ -200,6 +201,7 @@ namespace UstAchae.PVS22
         // field: half the sensor's field as a share of the picture.
         public static void Finish(RenderTexture heat, ref RenderTexture sensor, RenderTexture destination, float fov, Vector2 field, float haze = 0f)
         {
+            shownAt = Time.unscaledTime;
             // The sensor's own pixels, however far the day scope enlarges them (in steps, for a zoom being turned).
             int rows = Mathf.Clamp(Mathf.RoundToInt(PixelsPerDegree * fov / 4f) * 4, 16, 1024);
             int columns = Mathf.Clamp(rows * heat.width / heat.height, 16, 2048);

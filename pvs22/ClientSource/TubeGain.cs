@@ -35,7 +35,7 @@ namespace UstAchae.PVS22
         public static bool TakesArrows => Time.unscaledTime - usedAt < 0.1f && Aiming();
 
         // The other pair, left and right: the thermal clip-on's white hot and black hot.
-        public static bool TakesModeArrows => ThermalPicture.InScope && Aiming();
+        public static bool TakesModeArrows => ThermalPicture.InView && Aiming();
 
         // The share of the full gain the tube works at now.
         public static float Share => limit * Mathf.Pow(KnobRange, knob - 1f);
