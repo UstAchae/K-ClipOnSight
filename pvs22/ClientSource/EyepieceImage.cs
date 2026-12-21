@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using EFT.CameraControl;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -57,8 +58,10 @@ namespace UstAchae.PVS22
         ImageProfile profile;
         bool thermal;
         ScopeThermalVisionData thermalData;
-        bool scopeBehind;
-        float checkedAt = -10f;
+        // The magnified optics on the weapon, in use or not (collected anew when a part goes on or off: Attach).
+        List<OpticSight> optics;
+        float scopeSince = -1f;
+        const float ScopeCovers = 0.8f;              // a magnifier swung in hides the eyepiece by then
         int renderedFrame = -10;
         Matrix4x4 viewProjection;
         RenderTexture raw, picture, heat, sensor;
@@ -66,7 +69,9 @@ namespace UstAchae.PVS22
         public static void Attach(Transform clipOn)
         {
             Transform node = clipOn.Find(GlassNode);
-            if (node == null || node.GetComponent<EyepieceImage>() != null) return;
+            if (node == null) return;
+            EyepieceImage there = node.GetComponent<EyepieceImage>();
+            if (there != null) { there.optics = null; return; }
             EyepieceImage image = node.gameObject.AddComponent<EyepieceImage>();
             image.glass = node.GetComponent<Renderer>();
             image.clipOn = clipOn;
@@ -95,12 +100,14 @@ namespace UstAchae.PVS22
             // The shooter's own clip-on, seen by the main camera, unless a magnified scope sits behind it: that
             // scope's camera shows the picture through it, and the scope hides the eyepiece.
             bool on = eye == Camera.main && (eye.transform.position - transform.position).sqrMagnitude < MaxEyeDistance * MaxEyeDistance;
-            if (on && Time.unscaledTime - checkedAt > 0.5f)
+            // Looked at every frame: a magnifier flipped out of the way (an EOTech's) bares the eyepiece at once, and it
+            // stayed black for up to half a second. Swinging in, it does not hide it at once: the picture stays a while.
+            if (on)
             {
-                scopeBehind = ScopeBehind();
-                checkedAt = Time.unscaledTime;
+                if (!ScopeBehind()) scopeSince = -1f;
+                else if (scopeSince < 0f) scopeSince = Time.unscaledTime;
+                on = scopeSince < 0f || Time.unscaledTime - scopeSince < ScopeCovers;
             }
-            on &= !scopeBehind;
 
             Vector3 axis = -transform.up;  // the glass faces the shooter along local +Y
             float halfField = profile.Fov * 0.5f;
@@ -132,12 +139,14 @@ namespace UstAchae.PVS22
         // the muzzle (the placement uses the same frame); the front/rear markers are not reliably front and back.
         bool ScopeBehind()
         {
-            Transform root = clipOn.GetComponentInParent<WeaponPrefab>()?.transform ?? clipOn.root;
+            WeaponPrefab weapon = clipOn.GetComponentInParent<WeaponPrefab>();
+            Transform root = weapon != null ? weapon.transform : clipOn.root;
             Vector3 a = clipOn.InverseTransformPoint(front.position), b = clipOn.InverseTransformPoint(rear.position);
             float rearZ = Mathf.Min(a.z, b.z), axisY = (a.y + b.y) / 2f;
-            foreach (OpticSight sight in root.GetComponentsInChildren<OpticSight>())
+            if (optics == null) root.GetComponentsInChildren(true, optics = new List<OpticSight>());
+            foreach (OpticSight sight in optics)
             {
-                if (sight.transform.IsChildOf(clipOn)) continue;
+                if (sight == null || !sight.gameObject.activeInHierarchy || sight.transform.IsChildOf(clipOn) || !sight.transform.IsChildOf(root)) continue;
                 Vector3 p = clipOn.InverseTransformPoint(sight.transform.position);
                 float behind = rearZ - p.z;
                 if (behind > 0f && behind < MaxBehind && new Vector2(p.x, p.y - axisY).magnitude < AxisTolerance) return true;

@@ -65,6 +65,7 @@
 !/clipons/finalize_clipons.py
 !/clipons/make_catalogs.py
 !/clipons/install.py
+!/clipons/install_collection.py
 !/clipons/package/
 /clipons/package/*
 !/clipons/package/bundles/
