@@ -11,7 +11,7 @@ namespace UstAchae.PVS22
     // being looked through, the optic camera renders night vision (or thermal, for clip-ons with a
     // "clipon_thermal" marker), and its near plane moves past the clip-on so the housing itself does not fill
     // the scope picture.
-    [BepInPlugin("com.ustachae.cliponsight", "Justachae's Clip-on Sight", "0.2.4")]
+    [BepInPlugin("com.ustachae.cliponsight", "Justachae's Clip-on Sight", "0.2.5")]
     public class PVS22Plugin : BaseUnityPlugin
     {
         const string FrontMarker = "pvs22_front";
@@ -24,9 +24,11 @@ namespace UstAchae.PVS22
 
         static ConfigEntry<float> gain;
         static ConfigEntry<float> noise;
-        static ConfigEntry<KeyboardShortcut> gainUp, gainDown;
+        static ConfigEntry<KeyboardShortcut> gainUp, gainDown, polarity, polarityOther;
+        static ConfigEntry<bool> blackHot;
 
         internal static float Gain => gain.Value;
+        internal static bool BlackHot { get => blackHot.Value; set => blackHot.Value = value; }
         internal static float Noise => noise.Value;
 
         static readonly AccessTools.FieldRef<OpticComponentUpdater, OpticSight> sightRef = AccessTools.FieldRefAccess<OpticComponentUpdater, OpticSight>("_opticSight");
@@ -55,6 +57,9 @@ namespace UstAchae.PVS22
             noise = Config.Bind("Night vision", "Noise", 1f, new ConfigDescription("Scale of the tube noise: grain, scintillation and fixed pattern. 0 turns it off.", new AcceptableValueRange<float>(0f, 3f)));
             gainUp = Config.Bind("Night vision", "Gain knob up", new KeyboardShortcut(KeyCode.UpArrow), "Turns the clip-on's gain up while aiming through it: tap or hold.");
             gainDown = Config.Bind("Night vision", "Gain knob down", new KeyboardShortcut(KeyCode.DownArrow), "Turns the clip-on's gain down while aiming through it: tap or hold.");
+            blackHot = Config.Bind("Thermal", "Black hot", false, "The thermal clip-on's picture: hot things black on a light scene, instead of white on a dark one.");
+            polarity = Config.Bind("Thermal", "White hot / black hot", new KeyboardShortcut(KeyCode.LeftArrow), "Changes between white hot and black hot while aiming through the thermal clip-on.");
+            polarityOther = Config.Bind("Thermal", "White hot / black hot (second key)", new KeyboardShortcut(KeyCode.RightArrow), "The same.");
             var harmony = new Harmony("com.ustachae.pvs22");
             harmony.Patch(AccessTools.Method(typeof(OpticComponentUpdater), "LateUpdate"),
                 postfix: new HarmonyMethod(typeof(PVS22Plugin), nameof(AfterOpticLateUpdate)));
@@ -64,6 +69,7 @@ namespace UstAchae.PVS22
         void Update()
         {
             TubeGain.Keys(gainUp.Value.MainKey, gainDown.Value.MainKey);
+            ThermalPicture.Keys(polarity.Value.MainKey, polarityOther.Value.MainKey);
             BodyHeat.Track();
         }
 

@@ -30,11 +30,14 @@ namespace UstAchae.PVS22
         static readonly float[] light = new float[Cells * Cells];
         static readonly System.Action<AsyncGPUReadbackRequest> onRead = Read;
 
-        // The share of the full gain the tube works at now.
         // The arrow keys are the knob's: aiming, with a night-vision clip-on looked through. Our other mods with
         // something on the arrows (ENVG-B, F-PANO, T-7) leave them alone meanwhile; they read this by name.
         public static bool TakesArrows => Time.unscaledTime - usedAt < 0.1f && Aiming();
 
+        // The other pair, left and right: the thermal clip-on's white hot and black hot.
+        public static bool TakesModeArrows => ThermalPicture.InScope && Aiming();
+
+        // The share of the full gain the tube works at now.
         public static float Share => limit * Mathf.Pow(KnobRange, knob - 1f);
 
         // Called with the lit scene before the tube draws it; full is the tube's gain with the knob at its end.

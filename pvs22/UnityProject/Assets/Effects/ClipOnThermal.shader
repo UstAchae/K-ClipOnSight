@@ -1,5 +1,6 @@
 // The Trijicon UTC XII's picture, made from the game's own heat (what its thermal switch writes into the scope camera)
 // with the people's body heat: a 640 x 480 sensor over 6 x 4.5 degrees, then its display, spread by the gain control.
+// The display's greys and tint are measured on a video of the unit behind a 3-27x day scope, white hot and black hot.
 Shader "UstAchae/ClipOn/Thermal"
 {
     Properties { _MainTex ("source", 2D) = "black" {} }
@@ -44,8 +45,8 @@ Shader "UstAchae/ClipOn/Thermal"
                 [unroll] for (int y = -2; y <= 2; y++)
                     [unroll] for (int x = -2; x <= 2; x++)
                     {
-                        float2 at = float2(x, y) * 0.36;
-                        float w = exp(-dot(at, at) * 1.7);
+                        float2 at = float2(x, y) * 0.55;
+                        float w = exp(-dot(at, at) * 0.8);
                         sum += w * tex2Dlod(_MainTex, float4(i.uv + at * _ClipOnSensor.zw, 0, 0)).r;
                         weight += w;
                     }
@@ -53,14 +54,14 @@ Shader "UstAchae/ClipOn/Thermal"
             }
             ENDCG
         }
-        // 2: the display, white hot
+        // 2: the display, white hot or black hot
         Pass
         {
             CGPROGRAM
             #pragma vertex vert_img
             #pragma fragment frag
             float4 _ClipOnLevel;    // x: the cool end of what is seen, y: 1 / its span (both in degrees), z: time, w: noise in degrees
-            float4 _ClipOnField;    // xy: half the sensor's field as a share of the picture (0: the whole picture)
+            float4 _ClipOnField;    // xy: half the sensor's field as a share of the picture, z: 1 black hot
             float T(float2 uv) { return tex2Dlod(_MainTex, float4(uv, 0, 0)).r; }
             float4 frag(v2f_img i) : SV_Target
             {
@@ -69,16 +70,13 @@ Shader "UstAchae/ClipOn/Thermal"
                 float around = (T(i.uv + px * float2(1.5, 0.5)) + T(i.uv + px * float2(-0.5, 1.5)) + T(i.uv + px * float2(-1.5, -0.5)) + T(i.uv + px * float2(0.5, -1.5))) * 0.25;
                 float noise = gauss(cell, floor(_ClipOnLevel.z * 60.0)) + 0.5 * gauss(float2(cell.x, 7.0), 3.0);
                 float s = (here + noise * _ClipOnLevel.w - _ClipOnLevel.x) * _ClipOnLevel.y;
-                // the scene takes the lower two thirds of the display; what is hotter than all of it, the people, the rest
-                float v = s < 1.0 ? 0.10 + 0.55 * s : 0.65 + 0.33 * (1.0 - exp(-(s - 1.0) * 0.6));
-                v += clamp((here - around) * _ClipOnLevel.y * 0.45, -0.10, 0.10);
-                float3 colour = GammaToLinearSpace(saturate(max(v, 0.03)) * float3(0.94, 0.97, 1.0));
-                if (_ClipOnField.x > 0)
-                {
-                    float2 off = (_ClipOnField.xy - abs(i.uv - 0.5)) / fwidth(i.uv);
-                    colour *= saturate(min(off.x, off.y) + 0.5);
-                }
-                return float4(colour, 1);
+                s += clamp((here - around) * _ClipOnLevel.y * 0.4, -0.15, 0.15);
+                // the scene takes part of the display; what is hotter than all of it, the people, the rest of the way
+                float scene = clamp(s, -0.2, 1.0), hot = 1.0 - exp(-max(s - 1.0, 0.0) * 0.8);
+                float v = _ClipOnField.z > 0.5 ? 0.78 - 0.16 * scene - 0.61 * hot : 0.17 + 0.29 * scene + 0.42 * hot;
+                float3 colour = GammaToLinearSpace(saturate(v) * lerp(float3(0.83, 1.0, 0.97), float3(0.92, 1.0, 0.99), smoothstep(0.7, 0.9, v)));
+                float2 off = (_ClipOnField.xy - abs(i.uv - 0.5)) / fwidth(i.uv);
+                return float4(colour * saturate(min(off.x, off.y) + 0.5), 1);
             }
             ENDCG
         }

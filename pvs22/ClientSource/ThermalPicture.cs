@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 namespace UstAchae.PVS22
 {
     // The Trijicon UTC XII's own picture in the day scope: 640 x 480 pixels over 6 x 4.5 degrees (its data sheet), white
-    // hot, spread over the display by the unit's gain control. The heat is the game's; but the game's thermal sights
+    // hot or black hot, spread over the display by the unit's gain control. The heat is the game's; but the game's thermal sights
     // show it by fixed numbers (the REAP-IR's lift everything into the top third, so walls and men came out one white),
     // and the scope camera laid its own effects over that. Here the heat is taken before those effects and the finished
     // picture put in after them.
@@ -17,6 +17,9 @@ namespace UstAchae.PVS22
         const float LagSeconds = 0.010f;     // an uncooled sensor's own
         const float NoiseDegrees = 0.04f;
         const float LeastSpan = 1.5f;        // the display is never spread over fewer degrees than this
+        // The unit levels by its whole field, of which a day scope at high power shows a small part: a man who fills that
+        // part must not become the scene. The game's surroundings lie within these (degrees over the air).
+        const float MostSpan = 3f, MostCool = 1.5f;
         const float Follow = 0.35f, Period = 0.1f;
         const int Samples = 64;
 
@@ -33,6 +36,17 @@ namespace UstAchae.PVS22
         static RenderTexture meter;
         static readonly float[] sorted = new float[Samples * Samples];
         static readonly System.Action<AsyncGPUReadbackRequest> onRead = Read;
+
+        // White hot or black hot, turned over by either key while aiming through the clip-on (the unit has both).
+        static float shownAt = -10f;
+        public static bool InScope => Time.unscaledTime - shownAt < 0.1f;
+
+        public static void Keys(KeyCode one, KeyCode other)
+        {
+            if (!Input.GetKeyDown(one) && !Input.GetKeyDown(other) || !TubeGain.TakesModeArrows) return;
+            PVS22Plugin.BlackHot = !PVS22Plugin.BlackHot;
+            PVS22Plugin.Log.LogInfo("Thermal clip-on: " + (PVS22Plugin.BlackHot ? "black hot" : "white hot"));
+        }
 
         Camera scope;
         ThermalVision game;
@@ -151,6 +165,7 @@ namespace UstAchae.PVS22
         void OnRenderImage(RenderTexture source, RenderTexture destination)
         {
             if (heat == null) { Graphics.Blit(source, destination); return; }
+            shownAt = Time.unscaledTime;
             float fov = Mathf.Max(scope.fieldOfView, 0.1f);
             Finish(heat, ref sensor, destination, fov, Field(fov, scope.aspect));
         }
@@ -174,7 +189,7 @@ namespace UstAchae.PVS22
             RenderTexture.ReleaseTemporary(now);
             Meter(sensor, field);
             heatMaterial.SetVector(levelId, new Vector4(cool, 1f / span, Time.time % 1000f, NoiseDegrees));
-            heatMaterial.SetVector(fieldId, field);
+            heatMaterial.SetVector(fieldId, new Vector4(field.x, field.y, PVS22Plugin.BlackHot ? 1f : 0f, 0f));
             Graphics.Blit(sensor, destination, heatMaterial, 2);
         }
 
@@ -204,9 +219,9 @@ namespace UstAchae.PVS22
             if (seen.Length < sorted.Length) return;
             for (int i = 0; i < sorted.Length; i++) sorted[i] = float.IsNaN(seen[i]) ? 0f : seen[i];
             System.Array.Sort(sorted);
-            coolWanted = sorted[sorted.Length * 2 / 100];
-            // Three quarters of the view set the span: a man who fills a good part of it stays hotter than the scene.
-            spanWanted = Mathf.Max((sorted[sorted.Length * 3 / 4] - coolWanted) * 1.35f, LeastSpan);
+            coolWanted = Mathf.Min(sorted[sorted.Length * 2 / 100], MostCool);
+            // Three quarters of the view set the span, so what is hotter than the scene stands out of it.
+            spanWanted = Mathf.Clamp((sorted[sorted.Length * 3 / 4] - coolWanted) * 1.35f, LeastSpan, MostSpan);
             if (fresh) { fresh = false; cool = coolWanted; span = spanWanted; }
             if (noted) return;
             noted = true;
