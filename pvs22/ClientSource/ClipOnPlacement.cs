@@ -83,6 +83,15 @@ namespace UstAchae.PVS22
                 postfix: new HarmonyMethod(typeof(ClipOnPlacement), nameof(AfterInsert)));
             harmony.Patch(AccessTools.Method(typeof(ContainerCollectionView.SlotView), nameof(ContainerCollectionView.SlotView.RemoveItem)),
                 prefix: new HarmonyMethod(typeof(ClipOnPlacement), nameof(BeforeRemove)));
+            try
+            {
+                harmony.Patch(AccessTools.Method(typeof(EFT.UI.WeaponModding.WeaponPreview), nameof(EFT.UI.WeaponModding.WeaponPreview.PositionGameObject)),
+                    postfix: new HarmonyMethod(typeof(ClipOnPlacement), nameof(CentreRiser)));
+            }
+            catch (System.Exception e)
+            {
+                PVS22Plugin.Log?.LogWarning("Inspect view hook unavailable, a loaded riser is centred on the riser alone: " + e.Message);
+            }
             // Inventory icons are rendered once from a freshly built weapon, within one call and before any
             // LateUpdate, so fit the clip-ons right before the capture.
             try
@@ -106,6 +115,29 @@ namespace UstAchae.PVS22
             {
                 PVS22Plugin.Log?.LogWarning("Icon shader hook unavailable, clip-on lenses show white in icons: " + e.Message);
             }
+        }
+
+        // The inspect view centres an item on the middle saved in its own model. A riser is small and what it carries is
+        // large and on top, so a loaded riser is centred on the whole of it (the user's word, 2026-12-21).
+        static void CentreRiser(GameObject itemGameObject)
+        {
+            Transform item = itemGameObject.transform, slot = item.Find(RiserMarker) != null ? item.Find("mod_scope") : null;
+            if (slot == null || slot.childCount == 0) return;
+            Vector3 min = Vector3.one * float.MaxValue, max = -min;
+            foreach (MeshFilter filter in item.GetComponentsInChildren<MeshFilter>(false))
+            {
+                Renderer renderer = filter.GetComponent<Renderer>();
+                if (filter.sharedMesh == null || renderer == null || !renderer.enabled) continue;
+                Bounds b = filter.sharedMesh.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    Vector3 corner = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                    Vector3 p = item.InverseTransformPoint(filter.transform.TransformPoint(corner));
+                    min = Vector3.Min(min, p);
+                    max = Vector3.Max(max, p);
+                }
+            }
+            if (min.x <= max.x) item.localPosition = -(min + max) / 2f;
         }
 
         const string OwnShaders = "UstAchae/PVS22/";
