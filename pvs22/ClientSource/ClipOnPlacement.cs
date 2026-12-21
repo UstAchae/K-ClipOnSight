@@ -41,6 +41,7 @@ namespace UstAchae.PVS22
             public Vector3[] Baked;
             public float NearZ;   // rear end (toward the shooter) with no shift applied
             public float MidZ;    // middle of the body with no shift applied
+            public float Shifted; // how far it is slid now
             public bool Riser;    // carries a clip-on, whose own rig looks after the re-fits
             int weaponId, partCount, nextCheck;
 
@@ -55,9 +56,8 @@ namespace UstAchae.PVS22
                 WeaponPrefab weapon = GetComponentInParent<WeaponPrefab>();
                 if (weapon == null)
                 {
-                    // On its own (inspect view, inventory): back to the prefab's place.
-                    if (weaponId != 0 && (transform.parent == null || !transform.parent.name.StartsWith("mod_"))) Shift(this, 0f);
-                    weaponId = 0;
+                    // Off any weapon (inspect view, inventory, on a riser there): the prefab's place.
+                    Home();
                     return;
                 }
                 if (Riser) { weaponId = weapon.GetInstanceID(); return; }
@@ -66,6 +66,14 @@ namespace UstAchae.PVS22
                 weaponId = weapon.GetInstanceID();
                 partCount = parts;
                 Refit(weapon.transform, null);
+            }
+
+            // Back at the prefab's place, and fitted anew once it is on a weapon. The views are pooled: one last seen
+            // on a weapon kept its slide there, and stood that far off the riser in the inspect view and in its icon.
+            public void Home()
+            {
+                if (Shifted != 0f) Shift(this, 0f);
+                weaponId = 0;
             }
         }
 
@@ -115,7 +123,7 @@ namespace UstAchae.PVS22
         static void BeforeIconCapture(GameObject model)
         {
             WeaponPrefab weapon = model != null ? model.GetComponentInChildren<WeaponPrefab>(true) : null;
-            if (weapon != null) Refit(weapon.transform, null);
+            if (model != null) Refit(weapon != null ? weapon.transform : model.transform, null);
         }
 
         static void AfterInsert(GameObject itemView)
@@ -126,13 +134,17 @@ namespace UstAchae.PVS22
         // The removed view is still parented under the weapon at this point, so leave it out explicitly.
         static void BeforeRemove(ContainerCollectionView.SlotView __instance)
         {
-            if (__instance.Bone != null && __instance.ItemView != null) Refit(__instance.Bone, __instance.ItemView);
+            if (__instance.Bone == null || __instance.ItemView == null) return;
+            Refit(__instance.Bone, __instance.ItemView);
+            foreach (Rig rig in __instance.ItemView.GetComponentsInChildren<Rig>(true)) rig.Home();
         }
 
         static void Refit(Transform anywhere, Transform removed)
         {
             WeaponPrefab weapon = anywhere.GetComponentInParent<WeaponPrefab>(true);  // icon models are still inactive
             Transform root = weapon != null ? weapon.transform : anywhere;
+            if (weapon == null)
+                foreach (Rig above in anywhere.GetComponentsInParent<Rig>(true)) above.Home();
 
             List<Transform> clipOns = null;
             foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
@@ -140,7 +152,7 @@ namespace UstAchae.PVS22
                 if (t.parent == null || t.name != FrontMarker && t.name != RiserMarker) continue;
                 if (removed != null && t.IsChildOf(removed)) continue;
                 // A riser is back at its slot unless a clip-on on it is fitted below.
-                if (t.name == RiserMarker) { Rig own = weapon != null ? GetRig(t.parent) : null; if (own != null) { own.Riser = true; Shift(own, 0f); } }
+                if (t.name == RiserMarker) { Rig own = GetRig(t.parent); if (own != null) { own.Riser = true; Shift(own, 0f); } }
                 else (clipOns ??= new List<Transform>()).Add(t.parent);
             }
             if (clipOns == null) return;
@@ -151,9 +163,10 @@ namespace UstAchae.PVS22
                 EyepieceImage.Attach(clipOn);
                 LensLighting.Attach(clipOn);
                 Rig rig = GetRig(clipOn);
-                // Not on a weapon yet (a handguard being assembled, a pooled view): leave it where it is; the rig
-                // re-fits once the weapon is complete.
-                if (rig == null || weapon == null) continue;
+                if (rig == null) continue;
+                // Not on a weapon (on a riser in the inspect view, a handguard being assembled): the rig re-fits once
+                // it is on one.
+                if (weapon == null) { rig.Home(); continue; }
                 // The lowest riser under it, and the rear end of whatever in the stack reaches farthest back.
                 Shift(rig, 0f);
                 Transform lowest = clipOn;
@@ -183,6 +196,7 @@ namespace UstAchae.PVS22
 
         static void Shift(Rig rig, float shift)
         {
+            rig.Shifted = shift;
             for (int i = 0; i < rig.Children.Length; i++)
             {
                 if (rig.Children[i] != null) rig.Children[i].localPosition = rig.Baked[i] + new Vector3(0f, 0f, shift);

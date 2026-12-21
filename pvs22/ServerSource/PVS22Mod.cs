@@ -33,7 +33,7 @@ public record ModMetadata : IModMetadata
 #endif
     public string Author { get; init; } = "UstAchae";
     public List<string>? Contributors { get; init; }
-    public SemanticVersioning.Version Version { get; init; } = new("0.3.7");
+    public SemanticVersioning.Version Version { get; init; } = new("0.3.8");
     public SemanticVersioning.Range SptVersion { get; init; } = new("~4.1.6");
     public bool HasPrepatcher { get; init; }
     public List<string>? Incompatibilities { get; init; }
