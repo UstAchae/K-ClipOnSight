@@ -11,7 +11,7 @@ namespace UstAchae.PVS22
     // being looked through, the optic camera renders night vision (or thermal, for clip-ons with a
     // "clipon_thermal" marker), and its near plane moves past the clip-on so the housing itself does not fill
     // the scope picture.
-    [BepInPlugin("com.ustachae.cliponsight", "Justachae's Clip-on Sight", "0.1.0")]
+    [BepInPlugin("com.ustachae.cliponsight", "Justachae's Clip-on Sight", "0.2.2")]
     public class PVS22Plugin : BaseUnityPlugin
     {
         const string FrontMarker = "pvs22_front";
@@ -24,6 +24,7 @@ namespace UstAchae.PVS22
 
         static ConfigEntry<float> gain;
         static ConfigEntry<float> noise;
+        static ConfigEntry<KeyboardShortcut> gainUp, gainDown;
 
         internal static float Gain => gain.Value;
         internal static float Noise => noise.Value;
@@ -50,13 +51,17 @@ namespace UstAchae.PVS22
         {
             Log = Logger;
             // New section and keys: the old "PVS-22" values were for the game's own night-vision effect.
-            gain = Config.Bind("Night vision", "Gain", 30f, new ConfigDescription("Image tube gain of the night-vision clip-ons (the base; the PVS-27 and PVS-30 scale it by their own published figures).", new AcceptableValueRange<float>(1f, 200f)));
+            gain = Config.Bind("Night vision", "Gain", 30f, new ConfigDescription("Image tube gain of the night-vision clip-ons at full knob (the base; the PVS-27 and PVS-30 scale it by their own published figures).", new AcceptableValueRange<float>(1f, 200f)));
             noise = Config.Bind("Night vision", "Noise", 1f, new ConfigDescription("Scale of the tube noise: grain, scintillation and fixed pattern. 0 turns it off.", new AcceptableValueRange<float>(0f, 3f)));
+            gainUp = Config.Bind("Night vision", "Gain knob up", new KeyboardShortcut(KeyCode.UpArrow), "Turns the clip-on's gain up while aiming through it: tap or hold.");
+            gainDown = Config.Bind("Night vision", "Gain knob down", new KeyboardShortcut(KeyCode.DownArrow), "Turns the clip-on's gain down while aiming through it: tap or hold.");
             var harmony = new Harmony("com.ustachae.pvs22");
             harmony.Patch(AccessTools.Method(typeof(OpticComponentUpdater), "LateUpdate"),
                 postfix: new HarmonyMethod(typeof(PVS22Plugin), nameof(AfterOpticLateUpdate)));
             ClipOnPlacement.Patch(harmony);
         }
+
+        void Update() => TubeGain.Keys(gainUp.Value.MainKey, gainDown.Value.MainKey);
 
         static void AfterOpticLateUpdate(OpticComponentUpdater __instance)
         {

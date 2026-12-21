@@ -257,7 +257,7 @@ namespace UstAchae.PVS22
             }
 
             // The same tube model as the optic-camera effect, at 1x; the picture's pixels match the screen's.
-            TubeEffect.Settings(profile, 1f, out float gain, out float noise, out float grain);
+            TubeEffect.Settings(profile, raw, 1f, 0f, out float gain, out float noise, out float grain);
             TubeEffect.SetGlobals(gain, noise, grain * width / Mathf.Max(size.x * eye.pixelWidth, 1f), profile.Phosphor);
             Graphics.Blit(raw, picture, process);
             return true;

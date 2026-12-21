@@ -12,11 +12,11 @@ namespace UstAchae.PVS22
         static readonly int tintId = Shader.PropertyToID("_PVS22TubeTint");
         static readonly int spectralId = Shader.PropertyToID("_PVS22TubeSpectral");
         // Gen 3 photocathodes respond mostly to red and near infrared, which the scene's red and green stand in for.
-        static readonly Vector4 Spectral = new Vector4(0.45f, 0.45f, 0.10f, 0f);
+        internal static readonly Vector4 Spectral = new Vector4(0.45f, 0.45f, 0.10f, 0f);
 
         Material material;
-        float gain, noise, grain;
-        Color phosphor;
+        ImageProfile profile;
+        float over, power;
 
         // Turns the effect on for this camera with the clip-on's picture; clipOn supplies the shader.
         public static void Show(Camera camera, Transform clipOn, ImageProfile profile, float over)
@@ -31,8 +31,9 @@ namespace UstAchae.PVS22
                 effect = camera.gameObject.AddComponent<TubeEffect>();
                 effect.material = new Material(shader) { hideFlags = HideFlags.DontSave };
             }
-            Settings(profile, over, out effect.gain, out effect.noise, out effect.grain);
-            effect.phosphor = profile.Phosphor;
+            effect.profile = profile;
+            effect.over = over;
+            effect.power = ImageProfile.Magnification(camera.fieldOfView);
             if (!effect.enabled) effect.enabled = true;
         }
 
@@ -43,11 +44,18 @@ namespace UstAchae.PVS22
         }
 
         // The tube's gain, noise scale and grain for a clip-on, dimmer and noisier past its rated day-scope power.
-        public static void Settings(ImageProfile profile, float over, out float gain, out float noise, out float grain)
+        // The noise is the few photons' own, amplified with them: with the shader's square root of the signal, a share
+        // s of the full gain leaves sqrt(s) of it, so a bright scene is clean and a dark one, at full gain, grainy.
+        // blur is the radius in pixels the clip-on's resolution spreads the picture by afterwards: the tube's grains
+        // are nearly that large, and much finer ones would be smoothed away.
+        public static void Settings(ImageProfile profile, RenderTexture scene, float over, float blur, out float gain, out float noise, out float grain)
         {
-            gain = PVS22Plugin.Gain * profile.Gain / Mathf.Pow(over, 0.7f);
-            noise = PVS22Plugin.Noise * profile.Noise * Mathf.Pow(over, 1.2f);
-            grain = 1.5f * profile.Grain;
+            float full = PVS22Plugin.Gain * profile.Gain;
+            TubeGain.Meter(scene, full);
+            float share = TubeGain.Share;
+            gain = full * share / Mathf.Pow(over, 0.7f);
+            noise = PVS22Plugin.Noise * profile.Noise * Mathf.Pow(over, 1.2f) * Mathf.Sqrt(share);
+            grain = Mathf.Max(1.5f * profile.Grain, 0.75f * blur);
         }
 
         public static void SetGlobals(float gain, float noise, float grain, Color phosphor)
@@ -66,7 +74,9 @@ namespace UstAchae.PVS22
 
         void OnRenderImage(RenderTexture source, RenderTexture destination)
         {
-            SetGlobals(gain, noise, grain, phosphor);
+            float blur = MagnificationBlur.RadiusFor(profile, power / profile.RatedPower) * source.height / 1080f;
+            Settings(profile, source, over, blur, out float gain, out float noise, out float grain);
+            SetGlobals(gain, noise, grain, profile.Phosphor);
             Graphics.Blit(source, destination, material);
         }
 

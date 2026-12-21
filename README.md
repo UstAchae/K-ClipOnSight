@@ -58,6 +58,7 @@ Clip-on night vision and thermal sights for SPT 4.1.6. They mount on the rail in
 |---|---|---|---|
 | Night vision | Gain | 30 | 像增强管增益（基准值，AN/PVS-27 和 AN/PVS-30 按各自公布的参数在此基础上调整） |
 | Night vision | Noise | 1 | 噪声强度，0 为关闭 |
+| Night vision | Gain knob up / down | ↑ / ↓ | 增益旋钮：瞄准时调亮、调暗，点一下微调，按住连续变化 |
 
 ## 模型来源
 
