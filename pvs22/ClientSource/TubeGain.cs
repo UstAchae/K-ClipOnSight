@@ -9,7 +9,7 @@ namespace UstAchae.PVS22
     // The image tube's gain, as on the real clip-ons: the shooter turns it down and up by a knob, and the tube's own
     // power supply holds the screen's mean brightness under a limit in strong light. The limit only ever takes gain
     // away: in the dark the tube stays at its full gain. One clip-on is looked through at a time, so one state.
-    static class TubeGain
+    public static class TubeGain
     {
         // The published range of the PVS-27's gain is 1,000 to 75,000: the knob's travel, in equal ratios.
         const float KnobRange = 75f;
@@ -31,6 +31,10 @@ namespace UstAchae.PVS22
         static readonly System.Action<AsyncGPUReadbackRequest> onRead = Read;
 
         // The share of the full gain the tube works at now.
+        // The arrow keys are the knob's: aiming, with a night-vision clip-on looked through. Our other mods with
+        // something on the arrows (ENVG-B, F-PANO, T-7) leave them alone meanwhile; they read this by name.
+        public static bool TakesArrows => Time.unscaledTime - usedAt < 0.1f && Aiming();
+
         public static float Share => limit * Mathf.Pow(KnobRange, knob - 1f);
 
         // Called with the lit scene before the tube draws it; full is the tube's gain with the knob at its end.
@@ -101,9 +105,8 @@ namespace UstAchae.PVS22
         // BepInEx's own test fails while another key (breath, lean) is held.
         public static void Keys(KeyCode up, KeyCode down)
         {
-            if (Time.unscaledTime - usedAt > 0.1f) return;
             bool more = Input.GetKey(up), less = Input.GetKey(down);
-            if (more != less && Aiming())
+            if (more != less && TakesArrows)
             {
                 float step = Input.GetKeyDown(up) || Input.GetKeyDown(down) ? Tap : Time.unscaledDeltaTime / FullTravel;
                 knob = Mathf.Clamp01(knob + (more ? step : -step));
