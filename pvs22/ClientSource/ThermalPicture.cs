@@ -14,6 +14,9 @@ namespace UstAchae.PVS22
     class ThermalPicture : MonoBehaviour
     {
         const float PixelsPerDegree = 480f / 4.5f, FieldWidth = 6f, FieldHeight = 4.5f;
+        // The back of the housing in the day scope's view: black paint (5 % against a scene's usual 20 %), half in its
+        // own shade, before 60 % of the objective.
+        const float Haze = 0.05f / 0.20f * 0.5f * 0.6f;
         const float LagSeconds = 0.010f;     // an uncooled sensor's own
         const float NoiseDegrees = 0.04f;
         const float LeastSpan = 1.2f, MostSpan = 3f;  // degrees the display's range for the scene is spread over
@@ -119,6 +122,7 @@ namespace UstAchae.PVS22
             }
             take.Release();
             take = null;
+            Surroundings.Stop();
             Free(ref heat);
             Free(ref sensor);
         }
@@ -168,14 +172,15 @@ namespace UstAchae.PVS22
             if (heat == null) { Graphics.Blit(source, destination); return; }
             shownAt = Time.unscaledTime;
             float fov = Mathf.Max(scope.fieldOfView, 0.1f);
-            Finish(heat, ref sensor, destination, fov, Field(fov, scope.aspect));
+            Surroundings.Watch(heatMaterial, 3);
+            Finish(heat, ref sensor, destination, fov, Field(fov, scope.aspect), Haze);
         }
 
         // Half the sensor's field as a share of a picture fov degrees high.
         public static Vector2 Field(float fov, float aspect) => new Vector2(FieldWidth / (fov * aspect), FieldHeight / fov) * 0.5f;
 
         // field: half the sensor's field as a share of the picture.
-        public static void Finish(RenderTexture heat, ref RenderTexture sensor, RenderTexture destination, float fov, Vector2 field)
+        public static void Finish(RenderTexture heat, ref RenderTexture sensor, RenderTexture destination, float fov, Vector2 field, float haze = 0f)
         {
             // The sensor's own pixels, however far the day scope enlarges them (in steps, for a zoom being turned).
             int rows = Mathf.Clamp(Mathf.RoundToInt(PixelsPerDegree * fov / 4f) * 4, 16, 1024);
@@ -190,7 +195,7 @@ namespace UstAchae.PVS22
             RenderTexture.ReleaseTemporary(now);
             Meter(sensor, field);
             heatMaterial.SetVector(levelId, new Vector4(middle, 1f / span, Time.time % 1000f, NoiseDegrees));
-            heatMaterial.SetVector(fieldId, new Vector4(field.x, field.y, PVS22Plugin.BlackHot ? 1f : 0f, 0f));
+            heatMaterial.SetVector(fieldId, new Vector4(field.x, field.y, PVS22Plugin.BlackHot ? 1f : 0f, haze));
             Graphics.Blit(sensor, destination, heatMaterial, 2);
         }
 

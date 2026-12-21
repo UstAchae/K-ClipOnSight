@@ -61,7 +61,8 @@ Shader "UstAchae/ClipOn/Thermal"
             #pragma vertex vert_img
             #pragma fragment frag
             float4 _ClipOnLevel;    // x: the middle of what is seen, y: 1 / its span (both in degrees), z: time, w: noise in degrees
-            float4 _ClipOnField;    // xy: half the sensor's field as a share of the picture, z: 1 black hot
+            float4 _ClipOnField;    // xy: half the sensor's field as a share of the picture, z: 1 black hot, w: the housing's share of the light around
+            sampler2D _ClipOnAround;
             float T(float2 uv) { return tex2Dlod(_MainTex, float4(uv, 0, 0)).r; }
             float4 frag(v2f_img i) : SV_Target
             {
@@ -78,8 +79,21 @@ Shader "UstAchae/ClipOn/Thermal"
                 // screenshots, 2026-12-21): both are allowed for, so the picture arrives as in the video.
                 float3 colour = 1.9 * GammaToLinearSpace(saturate(v) * lerp(float3(0.91, 1.0, 0.985), float3(0.96, 1.0, 0.995), smoothstep(0.7, 0.9, v)));
                 float2 off = (_ClipOnField.xy - abs(i.uv - 0.5)) / fwidth(i.uv);
-                return float4(colour * saturate(min(off.x, off.y) + 0.5), 1);
+                // The day scope's objective (42 mm) is wider than the clip-on's eyepiece (26 mm): the rest of it looks at the
+                // back of the housing, centimetres away and so blurred to nothing but an even haze over the whole view.
+                float3 outside = tex2Dlod(_ClipOnAround, float4(0.5, 0.5, 0, 8)).rgb;
+                float3 haze = lerp(dot(outside, float3(0.2126, 0.7152, 0.0722)).xxx, outside, 0.5) * _ClipOnField.w;
+                return float4(colour * saturate(min(off.x, off.y) + 0.5) + haze, 1);
             }
+            ENDCG
+        }
+        // 3: the light around, for its mean: a lamp or the sun counts as one bright spot
+        Pass
+        {
+            CGPROGRAM
+            #pragma vertex vert_img
+            #pragma fragment frag
+            float4 frag(v2f_img i) : SV_Target { return float4(clamp(tex2D(_MainTex, i.uv).rgb, 0.0, 4.0), 1); }
             ENDCG
         }
     }
