@@ -33,7 +33,7 @@ public record ModMetadata : IModMetadata
 #endif
     public string Author { get; init; } = "UstAchae";
     public List<string>? Contributors { get; init; }
-    public SemanticVersioning.Version Version { get; init; } = new("0.3.9");
+    public SemanticVersioning.Version Version { get; init; } = new("0.3.10");
     public SemanticVersioning.Range SptVersion { get; init; } = new("~4.1.6");
     public bool HasPrepatcher { get; init; }
     public List<string>? Incompatibilities { get; init; }
@@ -53,6 +53,7 @@ public class PVS22Mod(
     const string Receiver = "55818a304bdc2db5418b457d";
     const string GasBlock = "56ea9461d2720b67698b456f";
     const string Stock = "55818a594bdc2db9688b456a";
+    const string Weapon = "5422acb9af1c889c16000029";
     const string TacticalCombo = "55818b164bdc2ddc698b456c";
     // Optic categories: OpticScope, AssaultScope, SpecialScope, Collimator, CompactCollimator.
     static readonly string[] Optics = ["55818ae44bdc2dde698b456c", "55818add4bdc2d5b648b456f", "55818aeb4bdc2ddc698b456a",
@@ -191,7 +192,8 @@ public class PVS22Mod(
     }
 
     // A clip-on goes where a laser device can sit straight on top (the user's rule): a slot that takes a
-    // TacticalCombo device and sits on top, on a handguard, rail mount, receiver, gas block or stock, but
+    // TacticalCombo device and sits on top, on a handguard, rail mount, receiver, gas block, stock or the gun's own
+    // body (a Barrett M107A1; only where measured, never by name), but
     // not on a mount that carries an optic (scope bases and rings; the clip-on belongs in front of those).
     // Which slots sit on top comes from top_rails.json, which top_rails.py measures from the slot node
     // positions in every vanilla prefab; slots it doesn't know (modded items, slots other mods add) count as
@@ -207,7 +209,9 @@ public class PVS22Mod(
         int added = 0;
         foreach (var owner in templateTable.Items.Values)
         {
-            if (owner.Id == pvs || owner.Properties?.Slots is null || !owners.Any(o => IsA(owner.Id, o))) continue;
+            if (owner.Id == pvs || owner.Properties?.Slots is null) continue;
+            bool gun = IsA(owner.Id, Weapon);
+            if (!gun && !owners.Any(o => IsA(owner.Id, o))) continue;
             if (opticMounts.Contains(owner.Id) || sideMounts.Contains(owner.Id)) continue;
             topRails.TryGetValue(owner.Id.ToString(), out var measured);
             foreach (var slot in owner.Properties.Slots)
@@ -215,7 +219,7 @@ public class PVS22Mod(
                 var filter = slot.Properties?.Filters?.FirstOrDefault()?.Filter;
                 if (slot.Name is null || filter is null || filter.Contains(pvs)) continue;
                 bool onTop = measured != null && measured.TryGetValue(slot.Name, out bool top) ? top
-                    : slot.Name.StartsWith("mod_scope") || filter.Contains(MPR45);
+                    : !gun && (slot.Name.StartsWith("mod_scope") || filter.Contains(MPR45));
                 if (!onTop || !Takes(slot, t => templateTable.Items.TryGetValue(t, out var item) && item.Parent == TacticalCombo)) continue;
                 filter.Add(pvs);
                 added++;

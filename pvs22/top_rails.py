@@ -8,7 +8,7 @@
 # places the user chose as the reference for where a clip-on belongs. Slot names don't say where a rail is
 # (the Zenit B-10's mod_tactical is a side rail), and slot nodes all share one rotation, so position is the
 # only reliable signal. Modded items fall back to name rules on the server.
-import json, collections, ssl, urllib.request, zlib
+import json, collections, ssl, statistics, urllib.request, zlib
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
@@ -51,10 +51,22 @@ def nodes(job):
 
 top, rejected = collections.defaultdict(dict), []
 
-def measure(k, v, pos):
+WEAPON, HANDGUNS = '5422acb9af1c889c16000029', ('5447b5cf4bdc2d65278b4567', '617f1ef5e8b54b0998387733')
+
+def ancestors(k, items):
+    seen = []
+    while k in items and k not in seen: seen.append(k); k = items[k].get('_parent')
+    return seen
+
+def measure(k, v, pos, line=()):
     slots = v['_props']['Slots']
     rails = [s['_name'] for s in slots if s['_name'].startswith(RAIL_SLOTS)]
     if k in DOWN: top[k].update(dict.fromkeys(rails, False)); return
+    # A gun's own prefab keeps its slots about 13 cm off the root, all in one plane: its centreline is that of the
+    # parts that always sit on it (magazine, grip, stock, barrel). Handguns are left alone: their rail is underneath.
+    if WEAPON in line and pos and not any(h in line for h in HANDGUNS):
+        middle = statistics.median([p[0] for n, p in pos.items() if not n.startswith(RAIL_SLOTS)] or [p[0] for p in pos.values()])
+        pos = {n: p - np.array([middle, 0, 0]) for n, p in pos.items()}
     highest = max((p[1] for p in pos.values() if abs(p[0]) < 0.006), default=None)
     for name in rails:
         p = pos.get(name)
@@ -109,7 +121,7 @@ def main():
         found = list(pool.map(nodes, [(b, {s['_name'] for s in v['_props']['Slots']}) for _, v, b in jobs], chunksize=8))
     for (k, v, bundle), pos in zip(jobs, found):
         if isinstance(pos, Exception): missing.append((v.get('_name'), f'{bundle}: {pos}'))
-        else: measure(k, v, pos)
+        else: measure(k, v, pos, ancestors(k, live or items))
     for k, v in kept.items(): top[k] = {**v, **top.get(k, {})}
 
     out.write_text(json.dumps(dict(sorted(top.items())), indent=1), encoding='utf-8')

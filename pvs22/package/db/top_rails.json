@@ -1,36 +1,36 @@
 {
  "020020308308000000000000": {
-  "mod_sight_front": false,
-  "mod_sight_rear": false,
-  "mod_scope": false,
-  "mod_tactical_000": false,
+  "mod_sight_front": true,
+  "mod_sight_rear": true,
+  "mod_scope": true,
+  "mod_tactical_000": true,
   "mod_mount": false,
   "mod_mount_001": false,
   "mod_mount_002": false
  },
  "020020aa14aa140000000000": {
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_mount": false
  },
  "020020ae101ae10100000000": {
-  "mod_sight_rear": false
+  "mod_sight_rear": true
  },
  "020020ae103ae10300000000": {
-  "mod_sight_rear": false
+  "mod_sight_rear": true
  },
  "020020ae74aae74a00000000": {
-  "mod_sight_rear": false
+  "mod_sight_rear": true
  },
  "020020fa100fa10000000000": {
-  "mod_sight_rear": false
+  "mod_sight_rear": true
  },
  "0217b4f8593e2bba9c58b5da": {
   "mod_tactical": false
  },
  "023023a12a12a12000000000": {
-  "mod_sight_front": false,
-  "mod_sight_rear": false,
-  "mod_scope": false
+  "mod_sight_front": true,
+  "mod_sight_rear": true,
+  "mod_scope": true
  },
  "03f6c86c56945862820e1006": {
   "mod_scope": true,
@@ -550,11 +550,11 @@
   "mod_tactical": true
  },
  "0cb4a36dd2e587b46e813dbe": {
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_mount_000": false
  },
  "1bf618e47cce6d69bec01e9f": {
-  "mod_scope": false
+  "mod_scope": true
  },
  "23c2b6d726de79c1e1a91972": {
   "mod_mount_000": false,
@@ -586,16 +586,16 @@
   "mod_scope": true
  },
  "54491c4f4bdc2db1078b4568": {
-  "mod_mount_001": false,
+  "mod_mount_001": true,
   "mod_mount_000": false
  },
  "544a3a774bdc2d3a388b4567": {
   "mod_scope": true
  },
  "55801eed4bdc2d89578b4588": {
-  "mod_scope": false,
-  "mod_sight_rear": false,
-  "mod_tactical": false
+  "mod_scope": true,
+  "mod_sight_rear": true,
+  "mod_tactical": true
  },
  "558ada594bdc2db9688b456a": {
   "mod_mount_000": true
@@ -651,7 +651,7 @@
   "mod_scope": true
  },
  "5644bd2b4bdc2d3b4c8b4572": {
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_mount_000": false
  },
  "5648ae314bdc2d3d1c8b457f": {
@@ -692,7 +692,7 @@
   "mod_sight_front": true
  },
  "56dee2bdd2720bc8328b4567": {
-  "mod_mount": false,
+  "mod_mount": true,
   "mod_mount_000": false
  },
  "56deec93d2720bec348b4568": {
@@ -709,7 +709,7 @@
  },
  "576165642459773c7a400233": {
   "mod_mount_000": false,
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_mount_001": false
  },
  "576a581d2459771e7b1bc4f1": {
@@ -783,7 +783,7 @@
   "mod_mount_000": false
  },
  "57d14d2524597714373db789": {
-  "mod_mount": false
+  "mod_mount": true
  },
  "57dc334d245977597164366f": {
   "mod_mount_000": true
@@ -793,7 +793,7 @@
   "mod_tactical": false
  },
  "57f4c844245977379d5c14d1": {
-  "mod_mount": false
+  "mod_mount": true
  },
  "57ffa9f4245977728561e844": {
   "mod_tactical_000": false,
@@ -847,7 +847,7 @@
   "mod_mount": false
  },
  "588892092459774ac91d4b11": {
-  "mod_scope": false
+  "mod_scope": true
  },
  "5888976c24597754281f93f5": {
   "mod_tactical_000": true,
@@ -933,7 +933,7 @@
   "mod_sight_front": true
  },
  "59984ab886f7743e98271174": {
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_scope": false
  },
  "59985a6c86f77414ec448d17": {
@@ -953,8 +953,8 @@
   "mod_tactical_000": true
  },
  "59d6088586f774275f37482f": {
-  "mod_sight_rear": false,
-  "mod_sight_front": false
+  "mod_sight_rear": true,
+  "mod_sight_front": true
  },
  "59d6507c86f7741b846413a2": {
   "mod_mount": true
@@ -975,15 +975,15 @@
   "mod_tactical": true
  },
  "59e6152586f77473dc057aa1": {
-  "mod_sight_rear": false,
-  "mod_sight_front": false
+  "mod_sight_rear": true,
+  "mod_sight_front": true
  },
  "59e6449086f7746c9f75e822": {
   "mod_mount": true
  },
  "59e6687d86f77411d949b251": {
-  "mod_sight_rear": false,
-  "mod_sight_front": false
+  "mod_sight_rear": true,
+  "mod_sight_front": true
  },
  "59e8977386f77415a553c453": {
   "mod_sight_rear": true
@@ -996,7 +996,7 @@
   "mod_mount": false
  },
  "59f9cabd86f7743a10721f46": {
-  "mod_sight_rear": false
+  "mod_sight_rear": true
  },
  "59fb375986f7741b681b81a6": {
   "mod_scope": true,
@@ -1007,13 +1007,13 @@
   "mod_mount_003": false
  },
  "59ff346386f77477562ff5e2": {
-  "mod_sight_rear": false,
-  "mod_sight_front": false
+  "mod_sight_rear": true,
+  "mod_sight_front": true
  },
  "5a0ec13bfcdbcb00165aa685": {
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_mount_000": false,
-  "mod_sight_front": false
+  "mod_sight_front": true
  },
  "5a154d5cfcdbcb001a3b00da": {
   "mod_mount": false
@@ -1067,8 +1067,8 @@
   "mod_sight_front": true
  },
  "5a367e5dc4a282000e49738f": {
-  "mod_scope": false,
-  "mod_sight_rear": false
+  "mod_scope": true,
+  "mod_sight_rear": true
  },
  "5a37ca54c4a282000d72296a": {
   "mod_scope_000": false,
@@ -1107,7 +1107,7 @@
   "mod_scope": true
  },
  "5a7828548dc32e5a9c28b516": {
-  "mod_mount": false
+  "mod_mount": true
  },
  "5a787ebcc5856700142fdd98": {
   "mod_mount": false
@@ -1218,7 +1218,7 @@
   "mod_sight_front": true
  },
  "5aafa857e5b5b00018480968": {
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_mount": false
  },
  "5ab24ef9e5b5b00fe93c9209": {
@@ -1238,12 +1238,12 @@
   "mod_sight_front": false
  },
  "5ab8e9fcd8ce870019439434": {
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_mount_000": false
  },
  "5abcbc27d8ce8700182eceeb": {
-  "mod_sight_rear": false,
-  "mod_sight_front": false,
+  "mod_sight_rear": true,
+  "mod_sight_front": true,
   "mod_mount_001": false
  },
  "5abccb7dd8ce87001773e277": {
@@ -1251,30 +1251,30 @@
   "mod_sight_rear": false
  },
  "5ac4cd105acfc40016339859": {
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_mount_000": false
  },
  "5ac50da15acfc4001718d287": {
   "mod_mount": true
  },
  "5ac66cb05acfc40198510a10": {
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_mount_000": false
  },
  "5ac66d015acfc400180ae6e4": {
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_mount_000": false
  },
  "5ac66d2e5acfc43b321d4b53": {
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_mount_000": false
  },
  "5ac66d725acfc43b321d4b60": {
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_mount_000": false
  },
  "5ac66d9b5acfc4001633997a": {
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_mount_000": false
  },
  "5ac72e475acfc400180ae6fe": {
@@ -1360,7 +1360,7 @@
   "mod_scope": true
  },
  "5b0bbe4e5acfc40dc528a72d": {
-  "mod_sight_rear": false
+  "mod_sight_rear": true
  },
  "5b1fa9b25acfc40018633c01": {
   "mod_tactical": false,
@@ -1490,10 +1490,10 @@
   "mod_tactical": true
  },
  "5ba26383d4351e00334c93d9": {
-  "mod_sight_front": false,
-  "mod_sight_rear": false,
-  "mod_scope": false,
-  "mod_tactical_000": false,
+  "mod_sight_front": true,
+  "mod_sight_rear": true,
+  "mod_scope": true,
+  "mod_tactical_000": true,
   "mod_tactical_001": false,
   "mod_tactical_002": false
  },
@@ -1534,10 +1534,10 @@
   "mod_scope": true
  },
  "5bd70322209c4d00d7167b8f": {
-  "mod_sight_front": false,
-  "mod_sight_rear": false,
-  "mod_scope": false,
-  "mod_tactical_000": false,
+  "mod_sight_front": true,
+  "mod_sight_rear": true,
+  "mod_scope": true,
+  "mod_tactical_000": true,
   "mod_tactical_001": false,
   "mod_tactical_002": false
  },
@@ -1558,10 +1558,10 @@
   "mod_tactical_000": true
  },
  "5bf3e03b0db834001d2c4a9c": {
-  "mod_sight_rear": false
+  "mod_sight_rear": true
  },
  "5bf3e0490db83400196199af": {
-  "mod_sight_rear": false
+  "mod_sight_rear": true
  },
  "5bfd4cbe0db834001b73449f": {
   "mod_sight_front": false,
@@ -1571,7 +1571,7 @@
   "mod_sight_rear": false
  },
  "5bfea6e90db834001b7347f3": {
-  "mod_mount": false
+  "mod_mount": true
  },
  "5bfeb32b0db834001a6694d9": {
   "mod_tactical": true
@@ -1649,8 +1649,8 @@
   "mod_mount": true
  },
  "5c488a752e221602b412af63": {
-  "mod_scope": false,
-  "mod_sight_rear": false
+  "mod_scope": true,
+  "mod_sight_rear": true
  },
  "5c48a14f2e2216152006edd7": {
   "mod_mount_000": false,
@@ -1663,7 +1663,7 @@
   "mod_tactical": true
  },
  "5c501a4d2e221602b412b540": {
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_mount": false
  },
  "5c59529a2e221602b177d160": {
@@ -1844,10 +1844,10 @@
   "mod_scope": true
  },
  "5cadfbf7ae92152ac412eeef": {
-  "mod_sight_rear": false,
-  "mod_sight_front": false,
-  "mod_scope": false,
-  "mod_tactical_000": false,
+  "mod_sight_rear": true,
+  "mod_sight_front": true,
+  "mod_scope": true,
+  "mod_tactical_000": true,
   "mod_tactical_001": false,
   "mod_tactical_002": false
  },
@@ -2088,8 +2088,8 @@
   "mod_scope": true
  },
  "5dcbd56fdbd3d91b3e5468d5": {
-  "mod_scope": false,
-  "mod_sight_rear": false
+  "mod_scope": true,
+  "mod_sight_rear": true
  },
  "5dcbd6b46ec07c0c4347a564": {
   "mod_mount_000": false,
@@ -2099,7 +2099,7 @@
   "mod_sight_front": true
  },
  "5de652c31b7e3716273428be": {
-  "mod_mount": false
+  "mod_mount": true
  },
  "5de6558e9f98ac2bc65950fc": {
   "mod_scope": true
@@ -2116,7 +2116,7 @@
   "mod_tactical": true
  },
  "5df24cf80dee1b22f862e9bc": {
-  "mod_mount": false
+  "mod_mount": true
  },
  "5df25d3bfd6b4e6e2276dc9a": {
   "mod_mount_000": false,
@@ -2202,10 +2202,10 @@
   "mod_mount_001": false
  },
  "5e81ebcd8e146c7080625e15": {
-  "mod_sight_front": false,
-  "mod_sight_rear": false,
-  "mod_scope": false,
-  "mod_tactical_000": false,
+  "mod_sight_front": true,
+  "mod_sight_rear": true,
+  "mod_scope": true,
+  "mod_tactical_000": true,
   "mod_tactical_001": false,
   "mod_tactical_002": false
  },
@@ -2214,10 +2214,10 @@
   "mod_sight_front": false
  },
  "5e848cc2988a8701445df1e8": {
-  "mod_scope": false
+  "mod_scope": true
  },
  "5e870397991fd70db46995c8": {
-  "mod_mount": false
+  "mod_mount": true
  },
  "5e87071478f43e51ca2de5e1": {
   "mod_sight_front": true
@@ -2267,7 +2267,7 @@
   "mod_tactical_000": false
  },
  "5f2a9575926fd9352339381f": {
-  "mod_mount": false
+  "mod_mount": true
  },
  "5f2aa46b878ef416f538b567": {
   "mod_mount": true
@@ -2310,10 +2310,10 @@
   "mod_tactical_004": false
  },
  "5fb64bc92b1b027b1f50bcf2": {
-  "mod_sight_front": false,
-  "mod_sight_rear": false,
-  "mod_scope": false,
-  "mod_tactical_000": false,
+  "mod_sight_front": true,
+  "mod_sight_rear": true,
+  "mod_scope": true,
+  "mod_tactical_000": true,
   "mod_mount": false,
   "mod_mount_001": false,
   "mod_mount_002": false
@@ -2352,16 +2352,16 @@
   "mod_sight_rear": true
  },
  "5fc3e272f8b6a877a729eac5": {
-  "mod_scope": false,
+  "mod_scope": true,
   "mod_mount_000": false,
   "mod_mount_001": false,
   "mod_mount_002": false
  },
  "5fc3f2d5900b1d5091531e57": {
-  "mod_sight_front": false,
-  "mod_sight_rear": false,
-  "mod_scope": false,
-  "mod_tactical_000": false,
+  "mod_sight_front": true,
+  "mod_sight_rear": true,
+  "mod_scope": true,
+  "mod_tactical_000": true,
   "mod_mount": false,
   "mod_mount_001": false,
   "mod_mount_002": false
@@ -2426,7 +2426,7 @@
   "mod_scope": true
  },
  "606dae0ab0e443224b421bb7": {
-  "mod_mount": false
+  "mod_mount": true
  },
  "606ee5c81246154cad35d65e": {
   "mod_mount_000": true
@@ -2695,8 +2695,8 @@
  },
  "623063e994fc3f7b302a9696": {
   "mod_mount": false,
-  "mod_scope": false,
-  "mod_sight_front": false
+  "mod_scope": true,
+  "mod_sight_front": true
  },
  "62316545e1b5bc3baa1078e5": {
   "mod_mount_000": false,
@@ -2739,8 +2739,8 @@
   "mod_sight_front": false
  },
  "6259b864ebedf17603599e88": {
-  "mod_mount": false,
-  "mod_sight_rear": false
+  "mod_mount": true,
+  "mod_sight_rear": true
  },
  "6259c2c1d714855d182bad85": {
   "mod_mount": false
@@ -2808,7 +2808,7 @@
   "mod_tactical_001": false
  },
  "628a60ae6b1d481ff772e9c8": {
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_mount_000": false
  },
  "628a83c29179c324ed269508": {
@@ -3003,7 +3003,7 @@
   "mod_scope": true
  },
  "643ea5b23db6f9f57107d9fd": {
-  "mod_scope": false
+  "mod_scope": true
  },
  "644674a13d52156624001fbc": {
   "mod_scope": false
@@ -3015,7 +3015,7 @@
   "mod_scope": false
  },
  "64637076203536ad5600c990": {
-  "mod_sight_rear": false
+  "mod_sight_rear": true
  },
  "646f6322f43d0c5d62063715": {
   "mod_tactical": true
@@ -3059,11 +3059,11 @@
   "mod_sight_rear": true
  },
  "64ca3d3954fc657e230529cc": {
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_scope": false
  },
  "6513ef33e06849f06c0957ca": {
-  "mod_sight_rear": false
+  "mod_sight_rear": true
  },
  "65144f546ddb773afa0e35e1": {
   "mod_mount": true
@@ -3129,7 +3129,7 @@
   "mod_mount": false
  },
  "657857faeff4c850222dff1b": {
-  "mod_sight_rear": false
+  "mod_sight_rear": true
  },
  "65ae4f57e343f0acc00824da": {
   "mod_tactical": false,
@@ -3147,7 +3147,7 @@
  },
  "65fb023261d5829b2d090755": {
   "mod_sight_rear": false,
-  "mod_scope": false
+  "mod_scope": true
  },
  "660126f7c752a02bbe05e688": {
   "mod_sight_front": true
@@ -3168,11 +3168,11 @@
  },
  "661ceb1b9311543c7104149b": {
   "mod_sight_rear": false,
-  "mod_scope": false
+  "mod_scope": true
  },
  "661cec09b2c6356b4d0c7a36": {
   "mod_sight_rear": false,
-  "mod_scope": false
+  "mod_scope": true
  },
  "661fbe066751ee51930b01f2": {
   "mod_tactical_001": false,
@@ -3222,7 +3222,7 @@
   "mod_scope": true
  },
  "6671ebcdd32bd95eb398e920": {
-  "mod_scope": false
+  "mod_scope": true
  },
  "6671ece3365d10b3362eb40f": {
   "mod_tactical_001": false,
@@ -3239,17 +3239,17 @@
   "mod_scope": true
  },
  "66839591f4d0cba7b041b2af": {
-  "mod_scope": false,
-  "mod_sight_rear": false
+  "mod_scope": true,
+  "mod_sight_rear": true
  },
  "668b9c37adf8dd87dcd87df9": {
-  "mod_sight_front": false,
-  "mod_sight_rear": false
+  "mod_sight_front": true,
+  "mod_sight_rear": true
  },
  "668c5d18399e28db8802f34a": {
-  "mod_sight_rear": false,
-  "mod_sight_front": false,
-  "mod_mount": false
+  "mod_sight_rear": true,
+  "mod_sight_front": true,
+  "mod_mount": true
  },
  "668c5d3c6d01a5fabd091c4d": {
   "mod_scope": true
@@ -3263,7 +3263,7 @@
   "mod_sight_rear": true
  },
  "668c68adb49c8d5089331ec9": {
-  "mod_mount": false,
+  "mod_mount": true,
   "mod_sight_front": false
  },
  "668c6ff6f33192aa270aa53a": {
@@ -3293,7 +3293,7 @@
   "mod_scope": true
  },
  "66992b349950f5f4cd06029f": {
-  "mod_mount_000": false,
+  "mod_mount_000": true,
   "mod_mount_001": false
  },
  "66992f7d9950f5f4cd0602a8": {
@@ -3344,58 +3344,58 @@
   "mod_mount": false
  },
  "66a47e98c486ec9d1af3a4da": {
-  "mod_tactical_004": false,
-  "mod_scope": false,
-  "mod_sight_rear": false,
-  "mod_sight_front": false,
+  "mod_tactical_004": true,
+  "mod_scope": true,
+  "mod_sight_rear": true,
+  "mod_sight_front": true,
   "mod_tactical_000": false,
   "mod_tactical_001": false,
   "mod_tactical_002": false,
   "mod_tactical_003": false
  },
  "66a544c956621d3364f6085e": {
-  "mod_tactical_004": false,
-  "mod_scope": false,
-  "mod_sight_rear": false,
-  "mod_sight_front": false,
+  "mod_tactical_004": true,
+  "mod_scope": true,
+  "mod_sight_rear": true,
+  "mod_sight_front": true,
   "mod_tactical_000": false,
   "mod_tactical_001": false,
   "mod_tactical_002": false,
   "mod_tactical_003": false
  },
  "66a545898022784400d6c836": {
-  "mod_tactical_004": false,
-  "mod_scope": false,
-  "mod_sight_rear": false,
-  "mod_sight_front": false,
+  "mod_tactical_004": true,
+  "mod_scope": true,
+  "mod_sight_rear": true,
+  "mod_sight_front": true,
   "mod_tactical_000": false,
   "mod_tactical_001": false,
   "mod_tactical_002": false,
   "mod_tactical_003": false
  },
  "66ba249b102a9dd6040a6e7e": {
-  "mod_sight_front": false,
-  "mod_scope": false,
-  "mod_sight_rear": false,
+  "mod_sight_front": true,
+  "mod_scope": true,
+  "mod_sight_rear": true,
   "mod_tactical_001": false,
   "mod_tactical_002": false,
   "mod_tactical_003": false
  },
  "66ba26a6925f9921573224c9": {
-  "mod_sight_front": false,
-  "mod_scope": false,
-  "mod_sight_rear": false,
+  "mod_sight_front": true,
+  "mod_scope": true,
+  "mod_sight_rear": true,
   "mod_tactical_001": false,
   "mod_tactical_002": false,
   "mod_tactical_003": false
  },
  "66ce63fe2fce038160aa9ac6": {
-  "mod_scope": false,
-  "mod_sight_rear": false,
-  "mod_sight_front": false
+  "mod_scope": true,
+  "mod_sight_rear": true,
+  "mod_sight_front": true
  },
  "66e718dc498d978477e0ba75": {
-  "mod_scope_000": false
+  "mod_scope_000": true
  },
  "66e71adf394bded29410a37e": {
   "mod_sight_front": false
@@ -3421,7 +3421,7 @@
   "mod_tactical_003": false
  },
  "66e88596febdcf9daade16a8": {
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_mount_000": false
  },
  "66e8891c2072d5483a2595e9": {
@@ -3543,7 +3543,7 @@
   "mod_tactical": true
  },
  "67124dcfa3541f2a1f0e788b": {
-  "mod_scope": false
+  "mod_scope": true
  },
  "672e2e75033ea9ca8bef91bc": {
   "mod_scope": true
@@ -3684,7 +3684,7 @@
  },
  "674d6121c09f69dfb201a888": {
   "mod_mount_000": false,
-  "mod_scope": false
+  "mod_scope": true
  },
  "674fe57721a9aa6be6045b96": {
   "mod_tactical_000": false,
@@ -3703,7 +3703,7 @@
  },
  "674fe9a75e51f1c47c04ec23": {
   "mod_mount_000": false,
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_mount_001": false
  },
  "675956062f6ddfe8ff0e2806": {
@@ -3776,7 +3776,7 @@
   "mod_mount": true
  },
  "6761b213607f9a6f79017d23": {
-  "mod_mount": false
+  "mod_mount": true
  },
  "6761b213607f9a6f79017d42": {
   "mod_scope": true,
@@ -3845,7 +3845,7 @@
   "mod_tactical": true
  },
  "6787c587daf18caae2c47bda": {
-  "mod_scope": false,
+  "mod_scope": true,
   "mod_tactical_000": false
  },
  "678fe4a4906c7bd23722c71f": {
@@ -3864,7 +3864,7 @@
   "mod_tactical_003": false
  },
  "67b05e25d83f07b7b587c0b5": {
-  "mod_scope": false,
+  "mod_scope": true,
   "mod_mount_000": false,
   "mod_mount_001": false,
   "mod_mount_002": false
@@ -3904,7 +3904,7 @@
   "mod_tactical": true
  },
  "67c6de3ce39861860909e8e5": {
-  "mod_mount": false
+  "mod_mount": true
  },
  "67d416e19bd76ef20f0e743b": {
   "mod_scope": true,
@@ -3919,13 +3919,13 @@
   "mod_sight_front": true
  },
  "67f425638b8cbfdc0cd1b5f2": {
-  "mod_scope": false,
-  "mod_sight_rear": false,
-  "mod_sight_front": false,
+  "mod_scope": true,
+  "mod_sight_rear": true,
+  "mod_sight_front": true,
   "mod_tactical_000": false,
   "mod_tactical_001": false,
   "mod_tactical_002": false,
-  "mod_tactical_004": false,
+  "mod_tactical_004": true,
   "mod_tactical_003": false
  },
  "67f757e26cf3bc1bfc968982": {
@@ -3933,8 +3933,8 @@
  },
  "67f757e6e60606b56610261d": {
   "mod_mount": false,
-  "mod_sight_front": false,
-  "mod_sight_rear": false
+  "mod_sight_front": true,
+  "mod_sight_rear": true
  },
  "67ff24b9079850d544096ea6": {
   "mod_mount_000": false,
@@ -4088,18 +4088,18 @@
   "mod_tactical": true
  },
  "682d3dd16900cb35564c8825": {
-  "mod_scope": false
+  "mod_scope": true
  },
  "682d460e951a926af552d764": {
-  "mod_scope": false,
+  "mod_scope": true,
   "mod_tactical_001": false,
-  "mod_tactical_002": false,
+  "mod_tactical_002": true,
   "mod_tactical_003": false,
   "mod_tactical_004": false
  },
  "682d4820e48f3c573ec332b5": {
   "mod_tactical_001": false,
-  "mod_scope": false
+  "mod_scope": true
  },
  "682d49d1a02a06db42af2642": {
   "mod_tactical_000": false
@@ -4119,7 +4119,7 @@
   "mod_scope": true
  },
  "6840ebf5b8687ba34f8dfbca": {
-  "mod_scope": false,
+  "mod_scope": true,
   "mod_tactical_001": false
  },
  "68433b58a8f9a618b11082d4": {
@@ -4161,14 +4161,14 @@
   "mod_scope": true
  },
  "684e32eaec9f5eb3cacc7ca7": {
-  "mod_sight_rear": false,
-  "mod_sight_front": false,
+  "mod_sight_rear": true,
+  "mod_sight_front": true,
   "mod_tactical_000": false,
   "mod_tactical_001": false,
   "mod_tactical_002": false,
   "mod_tactical_003": false,
-  "mod_tactical_004": false,
-  "mod_scope": false
+  "mod_tactical_004": true,
+  "mod_scope": true
  },
  "685009b24c99357a3da143e4": {
   "mod_tactical": false
@@ -4177,7 +4177,7 @@
   "mod_mount": false
  },
  "686093d590c3dce07984c38a": {
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_mount_000": false
  },
  "68609fd8eca031127ee6038e": {
@@ -4214,8 +4214,8 @@
   "mod_sight_rear": true
  },
  "687afda52dc9fd6c0e14c602": {
-  "mod_scope": false,
-  "mod_sight_rear": false
+  "mod_scope": true,
+  "mod_sight_rear": true
  },
  "687b02e550e15d9a28c5681e": {
   "mod_sight_front": true,
@@ -4503,7 +4503,7 @@
   "mod_sight_front": true
  },
  "68c23b960f579b9b5fe021e7": {
-  "mod_sight_rear": false
+  "mod_sight_rear": true
  },
  "68c294360f5ebd68290d6c16": {
   "mod_scope": true,
@@ -4556,7 +4556,7 @@
   "mod_tactical_003": false
  },
  "68cf56067ff6ceab0c2fd49e": {
-  "mod_sight_rear": false
+  "mod_sight_rear": true
  },
  "68d03088e031ff364882e0d1": {
   "mod_sight_front": true,
@@ -4599,7 +4599,7 @@
  },
  "68e0002a0d6a4dab56810fbd": {
   "mod_mount_001": false,
-  "mod_mount_002": false
+  "mod_mount_002": true
  },
  "68e00e6f68065099baaf5791": {
   "mod_tactical": false
@@ -4615,16 +4615,16 @@
   "mod_scope": true
  },
  "68fd4feab87d77a5aaf6bf64": {
-  "mod_scope": false
+  "mod_scope": true
  },
  "68fd75e399c0ae29b3d0d2ae": {
   "mod_tactical": true
  },
  "68fd7a61f2b8d96bb3119b19": {
-  "mod_scope": false
+  "mod_scope": true
  },
  "68fd7d14ff5a09197b5ab82a": {
-  "mod_scope": false
+  "mod_scope": true
  },
  "69066d9a1072a5b68f32ca8e": {
   "mod_mount_000": false,
@@ -4764,7 +4764,7 @@
   "mod_tactical_001": false
  },
  "6920a431c8f2ed5000c540a0": {
-  "mod_scope": false
+  "mod_scope": true
  },
  "6920a76e1cfe52219e3de69d": {
   "mod_tactical_000": false,
@@ -4809,16 +4809,16 @@
   "mod_tactical": true
  },
  "6920b28eabc4f9d229cb7e49": {
-  "mod_scope": false
+  "mod_scope": true
  },
  "69236a0b2d1260dbca41ef92": {
-  "mod_sight_rear": false,
-  "mod_tactical_000": false,
-  "mod_scope": false
+  "mod_sight_rear": true,
+  "mod_tactical_000": true,
+  "mod_scope": true
  },
  "6924c2f800ff4b8d9d689a5c": {
   "mod_tactical": false,
-  "mod_mount": false
+  "mod_mount": true
  },
  "692662f440a8e88017858d23": {
   "mod_scope": true
@@ -4873,11 +4873,11 @@
   "mod_tactical_003": false
  },
  "693742e7eab3af9d89349410": {
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_tactical_001": false,
-  "mod_tactical": false,
-  "mod_sight_front": false,
-  "mod_scope": false
+  "mod_tactical": true,
+  "mod_sight_front": true,
+  "mod_scope": true
  },
  "693be003582cc8870b090b41": {
   "mod_mount": false
@@ -4895,32 +4895,32 @@
   "mod_sight_front": true
  },
  "69417a3f787395b8cc0ab13e": {
-  "mod_mount": false
+  "mod_mount": true
  },
  "6945dc69fe52c2415de357f7": {
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_tactical_001": false,
-  "mod_tactical": false,
-  "mod_sight_front": false,
-  "mod_scope": false
+  "mod_tactical": true,
+  "mod_sight_front": true,
+  "mod_scope": true
  },
  "69555be939fb0a1a6f0ad12e": {
-  "mod_sight_rear": false,
-  "mod_scope_000": false,
-  "mod_tactical_000": false,
+  "mod_sight_rear": true,
+  "mod_scope_000": true,
+  "mod_tactical_000": true,
   "mod_tactical_001": false
  },
  "6958447bfc5cad58acf95c0f": {
-  "mod_scope": false,
+  "mod_scope": true,
   "mod_mount_000": false,
   "mod_mount_001": false,
   "mod_mount_002": false
  },
  "695ab544a219218449041700": {
-  "mod_scope": false
+  "mod_scope": true
  },
  "6962f22fddc6698c6309b620": {
-  "mod_sight_rear": false
+  "mod_sight_rear": true
  },
  "696801005966cfdf3708c740": {
   "mod_scope": true,
@@ -4947,7 +4947,7 @@
   "mod_scope": true
  },
  "6969867592a994a633084f70": {
-  "mod_sight_rear": false
+  "mod_sight_rear": true
  },
  "696e417f1a038d893a04a422": {
   "mod_tactical_000": false,
@@ -4984,11 +4984,11 @@
   "mod_scope": true
  },
  "69777201f57d45a2ec02aafc": {
-  "mod_sight_rear": false
+  "mod_sight_rear": true
  },
  "6981d72ed009ad83920da43a": {
   "mod_mount_000": false,
-  "mod_sight_rear": false,
+  "mod_sight_rear": true,
   "mod_mount_001": false
  },
  "6981f97f1d2e2070560b7277": {
@@ -5249,20 +5249,20 @@
   "mod_tactical": false
  },
  "6a6cd61a8ca3e7453cc71847": {
-  "mod_scope": false,
+  "mod_scope": true,
   "mod_mount_000": false,
   "mod_mount_001": false,
-  "mod_tactical": false,
-  "mod_sight_front": false,
-  "mod_sight_rear": false
+  "mod_tactical": true,
+  "mod_sight_front": true,
+  "mod_sight_rear": true
  },
  "6a6ce6dd8ca3e7453cc71850": {
-  "mod_scope": false,
+  "mod_scope": true,
   "mod_mount_000": false,
   "mod_mount_001": false,
-  "mod_tactical": false,
-  "mod_sight_front": false,
-  "mod_sight_rear": false
+  "mod_tactical": true,
+  "mod_sight_front": true,
+  "mod_sight_rear": true
  },
  "6a83392e992762b7bf08ffb8": {
   "mod_mount": false
@@ -5586,7 +5586,7 @@
   "mod_mount_001": false
  },
  "deee28079e76d537f532021c": {
-  "mod_scope": false
+  "mod_scope": true
  },
  "e35cdf03e4ef650e23e66492": {
   "mod_mount_004": false,
