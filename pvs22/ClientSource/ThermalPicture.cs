@@ -26,9 +26,12 @@ namespace UstAchae.PVS22
         const float SceneTop = 3.5f;
         const float Follow = 0.35f, Period = 0.1f;
         const int Samples = 64;
+        const float SkyBelow = -3f;           // (the sky is left out of the levelling too)
 
         static readonly int bodyId = Shader.PropertyToID("_ClipOnBody"), beforeId = Shader.PropertyToID("_ClipOnBefore"),
             sensorId = Shader.PropertyToID("_ClipOnSensor"), levelId = Shader.PropertyToID("_ClipOnLevel"), fieldId = Shader.PropertyToID("_ClipOnField");
+        static readonly int normalsId = Shader.PropertyToID("_ClipOnNormals"), specularId = Shader.PropertyToID("_ClipOnSpecular"),
+            toWorldId = Shader.PropertyToID("_ClipOnToWorld"), eyeId = Shader.PropertyToID("_ClipOnEye");
         static readonly AccessTools.FieldRef<ThermalVision, CommandBuffer> gamePictureRef = AccessTools.FieldRefAccess<ThermalVision, CommandBuffer>("_thermalVisionCB");
 
         static Shader heatShader, bodyShader;
@@ -54,7 +57,7 @@ namespace UstAchae.PVS22
 
         Camera scope;
         ThermalVision game;
-        CommandBuffer take;
+        CommandBuffer surfaces, take;
         RenderTexture heat, sensor;
 
         public static bool Ready
@@ -105,6 +108,8 @@ namespace UstAchae.PVS22
         void Begin()
         {
             take = new CommandBuffer { name = "clip-on thermal" };
+            surfaces = new CommandBuffer { name = "clip-on surfaces" };
+            scope.AddCommandBuffer(CameraEvent.AfterGBuffer, surfaces);
             CommandBuffer own = gamePictureRef(game);
             if (own != null) scope.RemoveCommandBuffer(CameraEvent.AfterForwardAlpha, own);
             scope.AddCommandBuffer(CameraEvent.AfterForwardAlpha, take);
@@ -114,6 +119,9 @@ namespace UstAchae.PVS22
         {
             if (take == null || scope == null) return;
             scope.RemoveCommandBuffer(CameraEvent.AfterForwardAlpha, take);
+            scope.RemoveCommandBuffer(CameraEvent.AfterGBuffer, surfaces);
+            surfaces.Release();
+            surfaces = null;
             CommandBuffer own = game != null ? gamePictureRef(game) : null;
             if (own != null)
             {
@@ -151,20 +159,30 @@ namespace UstAchae.PVS22
 
         void OnPreRender()
         {
-            if (take != null) TakeHeat(take, ref heat, scope.pixelWidth, scope.pixelHeight);
+            if (take != null) TakeHeat(scope, surfaces, take, ref heat, scope.pixelWidth, scope.pixelHeight);
         }
 
-        // The degrees over the air of every point the camera sees, into heat.
-        public static void TakeHeat(CommandBuffer cb, ref RenderTexture heat, int width, int height)
+        // The degrees over the air of every point the camera sees, into heat. surfaces runs right after the G-buffer is
+        // drawn and keeps its normals and gloss (before the game's own decals are painted into it), cb once all is drawn.
+        public static void TakeHeat(Camera camera, CommandBuffer surfaces, CommandBuffer cb, ref RenderTexture heat, int width, int height)
         {
             Ensure(ref heat, width, height, "clip-on heat");
+            surfaces.Clear();
+            surfaces.GetTemporaryRT(normalsId, width, height, 0, FilterMode.Point, RenderTextureFormat.ARGB2101010, RenderTextureReadWrite.Linear);
+            surfaces.GetTemporaryRT(specularId, width, height, 0, FilterMode.Point, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+            surfaces.Blit(BuiltinRenderTextureType.GBuffer2, normalsId);
+            surfaces.Blit(BuiltinRenderTextureType.GBuffer1, specularId);
             cb.Clear();
+            cb.SetGlobalMatrix(toWorldId, (GL.GetGPUProjectionMatrix(camera.projectionMatrix, true) * camera.worldToCameraMatrix).inverse);
+            cb.SetGlobalVector(eyeId, camera.transform.position);
             cb.GetTemporaryRT(bodyId, width, height, 0, FilterMode.Bilinear, RenderTextureFormat.RG16, RenderTextureReadWrite.Linear);
             cb.SetRenderTarget(bodyId, BuiltinRenderTextureType.CameraTarget);
             cb.ClearRenderTarget(false, true, Color.clear);
             BodyHeat.Draw(cb, bodyMaterial);
             cb.Blit(BuiltinRenderTextureType.CameraTarget, heat, heatMaterial, 0);
             cb.ReleaseTemporaryRT(bodyId);
+            cb.ReleaseTemporaryRT(normalsId);
+            cb.ReleaseTemporaryRT(specularId);
         }
 
         void OnRenderImage(RenderTexture source, RenderTexture destination)
@@ -217,6 +235,12 @@ namespace UstAchae.PVS22
             AsyncGPUReadback.Request(meter, 0, TextureFormat.RFloat, onRead);
         }
 
+        static int Below(float degrees)
+        {
+            int at = System.Array.BinarySearch(sorted, degrees);
+            return at < 0 ? ~at : at;
+        }
+
         static void Read(AsyncGPUReadbackRequest request)
         {
             waiting = false;
@@ -225,12 +249,11 @@ namespace UstAchae.PVS22
             if (seen.Length < sorted.Length) return;
             for (int i = 0; i < sorted.Length; i++) sorted[i] = float.IsNaN(seen[i]) ? 0f : seen[i];
             System.Array.Sort(sorted);
-            int scene = System.Array.BinarySearch(sorted, SceneTop);
-            if (scene < 0) scene = ~scene;
+            int from = Below(SkyBelow), scene = Below(SceneTop) - from;
             if (scene >= sorted.Length / 25)
             {
-                middleWanted = sorted[scene / 2];
-                spanWanted = Mathf.Clamp((sorted[scene * 95 / 100] - sorted[scene * 5 / 100]) * 1.15f, LeastSpan, MostSpan);
+                middleWanted = sorted[from + scene / 2];
+                spanWanted = Mathf.Clamp((sorted[from + scene * 95 / 100] - sorted[from + scene * 5 / 100]) * 1.15f, LeastSpan, MostSpan);
             }
             if (fresh) { fresh = false; middle = middleWanted; span = spanWanted; }
             if (noted) return;

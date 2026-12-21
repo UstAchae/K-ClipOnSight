@@ -47,7 +47,7 @@ namespace UstAchae.PVS22
         static readonly int finalId = Shader.PropertyToID("_FinalRT");
         static CommandBuffer copyHeat, thermalPasses;
         static Material thermalMaterial;
-        static CommandBuffer takeHeat;
+        static CommandBuffer takeSurfaces, takeHeat;
 
         Renderer glass;
         Transform clipOn, front, rear, body;
@@ -236,9 +236,10 @@ namespace UstAchae.PVS22
                 liveCamera.AddCommandBuffer(CameraEvent.BeforeForwardAlpha, copyHeat);
                 if (own)
                 {
-                    if (takeHeat == null) takeHeat = new CommandBuffer { name = "clip-on thermal eyepiece" };
-                    ThermalPicture.TakeHeat(takeHeat, ref heat, width, height);
+                    if (takeHeat == null) { takeHeat = new CommandBuffer { name = "clip-on thermal eyepiece" }; takeSurfaces = new CommandBuffer { name = "clip-on eyepiece surfaces" }; }
+                    ThermalPicture.TakeHeat(liveCamera, takeSurfaces, takeHeat, ref heat, width, height);
                 }
+                if (own) liveCamera.AddCommandBuffer(CameraEvent.AfterGBuffer, takeSurfaces);
                 liveCamera.AddCommandBuffer(CameraEvent.AfterForwardAlpha, own ? takeHeat : thermalPasses);
                 Shader.SetGlobalFloat(thermalOnId, 1f);
             }
@@ -256,6 +257,7 @@ namespace UstAchae.PVS22
                 {
                     Shader.SetGlobalFloat(thermalOnId, 0f);
                     liveCamera.RemoveCommandBuffer(CameraEvent.BeforeForwardAlpha, copyHeat);
+                    if (own) liveCamera.RemoveCommandBuffer(CameraEvent.AfterGBuffer, takeSurfaces);
                     liveCamera.RemoveCommandBuffer(CameraEvent.AfterForwardAlpha, own ? takeHeat : thermalPasses);
                 }
             }
