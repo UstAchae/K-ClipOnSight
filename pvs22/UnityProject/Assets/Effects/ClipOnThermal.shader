@@ -100,7 +100,9 @@ Shader "UstAchae/ClipOn/Thermal"
                 float s = 0.5 + (here + noise * _ClipOnLevel.w - _ClipOnLevel.x) * _ClipOnLevel.y;
                 s += clamp((here - around) * _ClipOnLevel.y * 0.4, -0.15, 0.15);
                 // the scene takes part of the display; what is hotter than all of it, the people, the rest of the way
-                float scene = clamp(s, -0.15, 1.0), hot = 1.0 - exp(-max(s - 1.0, 0.0) * 0.8);
+                // (by degrees and evenly in their ratios: plates and helmet, 4 degrees over the air, stay apart from
+                // clothes at 9 and a face at 19)
+                float scene = clamp(s, -0.15, 1.0), hot = saturate(log(1.0 + max(s - 1.0, 0.0) / _ClipOnLevel.y) / log(19.0));
                 float v = _ClipOnField.z > 0.5 ? 0.88 - 0.42 * scene - 0.45 * hot : 0.16 + 0.36 * scene + 0.34 * hot;
                 // The way to the screen (the day scope's lens, the game's grading) is a film's curve: darks more than
                 // halved, middles kept, brights held back (measured on the same walls in both modes, 2026-12-21). Its

@@ -30,6 +30,7 @@ namespace UstAchae.PVS22
         }
 
         static readonly Dictionary<Player, Part[]> dressed = new Dictionary<Player, Part[]>();
+        static readonly Dictionary<Player, int> stamps = new Dictionary<Player, int>();
         static readonly Dictionary<Player, double> corpses = new Dictionary<Player, double>();
         static readonly HashSet<Player> alive = new HashSet<Player>();
         static readonly List<Player> scratch = new List<Player>();
@@ -46,7 +47,7 @@ namespace UstAchae.PVS22
             if (world != seenWorld)
             {
                 seenWorld = world;
-                alive.Clear(); corpses.Clear(); dressed.Clear();
+                alive.Clear(); corpses.Clear(); dressed.Clear(); stamps.Clear();
             }
             List<Player> living = world != null ? world.AllAlivePlayersList : null;
             if (living == null) return;
@@ -63,7 +64,7 @@ namespace UstAchae.PVS22
             scratch.Clear();
             foreach (KeyValuePair<Player, double> corpse in corpses)
                 if (corpse.Key == null || corpse.Key.PlayerBody == null) scratch.Add(corpse.Key);
-            foreach (Player gone in scratch) { corpses.Remove(gone); dressed.Remove(gone); }
+            foreach (Player gone in scratch) { corpses.Remove(gone); dressed.Remove(gone); stamps.Remove(gone); }
         }
 
         static double GameSeconds(GameWorld world) => world != null && world.GameDateTime != null ? world.GameDateTime.Calculate().Ticks / 1e7 : Time.time;
@@ -100,7 +101,12 @@ namespace UstAchae.PVS22
         static int DrawOne(CommandBuffer cb, Material material, Player owner)
         {
             if (owner.PlayerBody == null) return 0;
-            if (!dressed.TryGetValue(owner, out Part[] parts) || Changed(parts)) dressed[owner] = parts = Dress(owner.PlayerBody);
+            int stamp = Stamp(owner.PlayerBody);
+            if (!dressed.TryGetValue(owner, out Part[] parts) || !stamps.TryGetValue(owner, out int before) || before != stamp || Changed(parts))
+            {
+                dressed[owner] = parts = Dress(owner.PlayerBody);
+                stamps[owner] = stamp;
+            }
             Transform body = owner.PlayerBody.transform;
             bool palms = false;
             int drawn = 0;
@@ -122,6 +128,16 @@ namespace UstAchae.PVS22
                 drawn++;
             }
             return drawn;
+        }
+
+        // What someone wears now, by its models: the game brings them one by one after the person is there, and again
+        // when something is put on or taken off.
+        static int Stamp(PlayerBody body)
+        {
+            int stamp = 17;
+            foreach (EquipmentSlot slot in gear)
+                stamp = stamp * 31 + (body.SlotViews.TryGetByKey(slot, out PlayerBody.SlotView view) && view != null && view.Model != null ? view.Model.GetInstanceID() : 0);
+            return stamp;
         }
 
         static Vector4 Palm(Transform palm) => palm != null ? new Vector4(palm.position.x, palm.position.y, palm.position.z, 1f) : Vector4.zero;
