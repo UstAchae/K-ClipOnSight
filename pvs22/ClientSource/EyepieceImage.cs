@@ -8,7 +8,7 @@ namespace UstAchae.PVS22
     // "clipon_thermal" marker), modelled on the device rather than on a game sight (the user's choice). The clip-on
     // is 1x and afocal: the eye's line through any point of its eyepiece sees the scene in that same direction.
     // So the picture is the scene rendered from the eye itself, cropped to the eyepiece's area on screen, with an
-    // oblique near plane on the objective's front face: the clip-on, the sight behind it and the shooter's head
+    // near plane past the objective's front face: the clip-on, the sight behind it and the shooter's head
     // drop out, while weapon parts ahead of the objective stay in front of it as on the real weapon. It goes
     // through the same tube model as the optic-camera effect (a thermal clip-on's through the game's own thermal
     // vision with the clip-on's data, as on the optic camera in front of a scope), and the lens shader shows it on the eyepiece glass
@@ -34,7 +34,7 @@ namespace UstAchae.PVS22
 
         static Camera liveCamera;
         static Material process;
-        static bool rendering;
+        static bool rendering, noted;
         static readonly int onId = Shader.PropertyToID("_PVS22On");
         static readonly int pictureId = Shader.PropertyToID("_PVS22Picture");
         static readonly int viewProjectionId = Shader.PropertyToID("_PVS22VP");
@@ -188,33 +188,37 @@ namespace UstAchae.PVS22
             }
 
             // The eye's own projection cropped to that area: normalised device x and y rescaled so the area fills it.
-            Matrix4x4 projection = eye.nonJitteredProjectionMatrix;
+            Matrix4x4 lens = eye.nonJitteredProjectionMatrix;
             float cx = lo.x + hi.x - 1f, cy = lo.y + hi.y - 1f;
             Matrix4x4 crop = Matrix4x4.identity;
             crop.m00 = 1f / size.x; crop.m03 = -cx / size.x;
             crop.m11 = 1f / size.y; crop.m13 = -cy / size.y;
-            projection = crop * projection;
 
-            // Near plane on the objective's front face, facing away from the eye: everything behind it (the clip-on,
-            // the sight behind, the head) is cut away.
-            float ahead = Mathf.Max(Vector3.Dot(front.position - transform.position, axis), Vector3.Dot(rear.position - transform.position, axis));
+            // The near plane past the objective's front face: everything behind it (the clip-on, the sight behind, the
+            // head) is cut away. Square to the eye's view, never slanted to the clip-on's axis: with a slanted one the
+            // engine drops deferred shading for forward, and then the lights are wrong, there are no surfaces to read and
+            // the game's thermal switch does nothing (light floors shone in both kinds of clip-on, 2026-12-21).
+            Vector3 from = eye.transform.position, along = eye.transform.forward;
+            float ahead = Mathf.Max(Vector3.Dot(front.position - from, along), Vector3.Dot(rear.position - from, along));
             if (body != null)
             {
                 Vector3 c = bodyBounds.center, e = bodyBounds.extents;
                 for (int i = 0; i < 8; i++)
                 {
                     Vector3 corner = body.TransformPoint(c + new Vector3((i & 1) == 0 ? -e.x : e.x, (i & 2) == 0 ? -e.y : e.y, (i & 4) == 0 ? -e.z : e.z));
-                    ahead = Mathf.Max(ahead, Vector3.Dot(corner - transform.position, axis));
+                    ahead = Mathf.Max(ahead, Vector3.Dot(corner - from, along));
                 }
             }
-            Vector3 objective = transform.position + axis * (ahead + 0.002f);
+            float near = Mathf.Max(ahead + 0.002f, eye.nearClipPlane), far = eye.farClipPlane;
+            lens.m22 = -(far + near) / (far - near);
+            lens.m23 = -2f * far * near / (far - near);
+            Matrix4x4 projection = crop * lens;
 
             liveCamera.CopyFrom(eye);
             liveCamera.targetTexture = raw;
             liveCamera.rect = new Rect(0f, 0f, 1f, 1f);
+            liveCamera.nearClipPlane = near;
             liveCamera.projectionMatrix = projection;
-            Vector4 plane = new Vector4(axis.x, axis.y, axis.z, -Vector3.Dot(axis, objective));
-            liveCamera.projectionMatrix = liveCamera.CalculateObliqueMatrix(liveCamera.worldToCameraMatrix.inverse.transpose * plane);
             viewProjection = projection * liveCamera.worldToCameraMatrix;
 
             bool own = thermal && ThermalPicture.Ready, probed = false;
@@ -243,8 +247,7 @@ namespace UstAchae.PVS22
                 if (own) liveCamera.AddCommandBuffer(CameraEvent.AfterGBuffer, takeSurfaces);
                 liveCamera.AddCommandBuffer(CameraEvent.AfterForwardAlpha, own ? takeHeat : thermalPasses);
                 Shader.SetGlobalFloat(thermalOnId, 1f);
-                // The switch is also thrown among this camera's own commands. Set only from here, the floor came out as
-                // its bare colour (5 degrees too warm on light tiles), as if drawn with the switch off (2026-12-21).
+                // (and among this camera's own commands, so that it holds while they run)
                 if (switchOn == null)
                 {
                     switchOn = new CommandBuffer { name = "PVS22 thermal switch on" };
@@ -255,9 +258,10 @@ namespace UstAchae.PVS22
                 liveCamera.AddCommandBuffer(CameraEvent.BeforeGBuffer, switchOn);
                 liveCamera.AddCommandBuffer(CameraEvent.AfterEverything, switchOff);
             }
-            // No shadows in this small picture: their maps are redrawn for every camera and were most of its cost.
+            // Heat has no shadows. The image tube's light does, as in the scope camera's picture: without them the lamps
+            // shine through walls and posts.
             float shadowDistance = QualitySettings.shadowDistance;
-            QualitySettings.shadowDistance = 0f;
+            if (thermal) QualitySettings.shadowDistance = 0f;
             rendering = true;
             try { liveCamera.Render(); }
             finally
@@ -274,6 +278,11 @@ namespace UstAchae.PVS22
                     if (own) liveCamera.RemoveCommandBuffer(CameraEvent.AfterGBuffer, takeSurfaces);
                     liveCamera.RemoveCommandBuffer(CameraEvent.AfterForwardAlpha, own ? takeHeat : thermalPasses);
                 }
+            }
+            if (!noted)
+            {
+                noted = true;
+                PVS22Plugin.Log.LogInfo($"Eyepiece picture: {width} x {height}, drawn by {liveCamera.actualRenderingPath}, near plane {near:F2} m");
             }
             if (own)
             {
