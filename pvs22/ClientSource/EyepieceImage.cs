@@ -273,9 +273,11 @@ namespace UstAchae.PVS22
             float shadowDistance = QualitySettings.shadowDistance;
             if (thermal) QualitySettings.shadowDistance = 0f;
             rendering = true;
+            if (!thermal) IrSeen.BeginEyepiece(liveCamera);  // IR seen by the tube (not by a thermal sensor)
             try { liveCamera.Render(); }
             finally
             {
+                if (!thermal) IrSeen.EndEyepiece();
                 rendering = false;
                 QualitySettings.shadowDistance = shadowDistance;
                 liveCamera.ResetProjectionMatrix();

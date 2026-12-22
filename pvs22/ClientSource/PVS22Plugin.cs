@@ -11,7 +11,7 @@ namespace UstAchae.PVS22
     // being looked through, the optic camera renders night vision (or thermal, for clip-ons with a
     // "clipon_thermal" marker), and its near plane moves past the clip-on so the housing itself does not fill
     // the scope picture.
-    [BepInPlugin("com.ustachae.cliponsight", "Justachae's Clip-on Sight", "0.3.11")]
+    [BepInPlugin("com.ustachae.cliponsight", "Justachae's Clip-on Sight", "0.3.12")]
     [BepInDependency(JustachaeSettings.HostGuid, BepInDependency.DependencyFlags.SoftDependency)]
     public class PVS22Plugin : BaseUnityPlugin
     {
@@ -66,6 +66,7 @@ namespace UstAchae.PVS22
             harmony.Patch(AccessTools.Method(typeof(OpticComponentUpdater), "LateUpdate"),
                 postfix: new HarmonyMethod(typeof(PVS22Plugin), nameof(AfterOpticLateUpdate)));
             ClipOnPlacement.Patch(harmony);
+            IrSeen.Install(harmony);
         }
 
         void Update()
@@ -105,8 +106,11 @@ namespace UstAchae.PVS22
                 }
                 else
                 {
+                    // The game's own night-vision picture not drawn (the tube's is), but On: the game lights IR lights
+                    // for the optic camera by it, and K-3PS-C reads it as a sight seen with night vision (IrSeen.cs).
                     nightVision.enabled = false;
-                    nightVision.On = false;
+                    nightVision.On = true;
+                    IrSeen.TubeOn(camera);
                     ThermalPicture.Hide(camera);
                     // A thermal clip-on changed for this one while the scope was not looked through left the scope
                     // camera's thermal on: the game sets that up anew only for another optic.
@@ -140,6 +144,9 @@ namespace UstAchae.PVS22
                 applied = null;
                 cachedOpticRef(__instance) = 0;
                 __instance.CopyComponentFromOptic(sight);
+                // (the game sets On only for a sight with night vision of its own: left on by us, IR would show in it)
+                NightVision nightVision = nightVisionRef(__instance);
+                if (nightVision != null && !nightVision.enabled) nightVision.On = false;
             }
         }
 
