@@ -11,7 +11,7 @@ namespace UstAchae.PVS22
     // being looked through, the optic camera renders night vision (or thermal, for clip-ons with a
     // "clipon_thermal" marker), and its near plane moves past the clip-on so the housing itself does not fill
     // the scope picture.
-    [BepInPlugin("com.ustachae.cliponsight", "Justachae's Clip-on Sight", "0.3.13")]
+    [BepInPlugin("com.ustachae.cliponsight", "Justachae's Clip-on Sight", "0.3.14")]
     [BepInDependency(JustachaeSettings.HostGuid, BepInDependency.DependencyFlags.SoftDependency)]
     public class PVS22Plugin : BaseUnityPlugin
     {
@@ -67,7 +67,6 @@ namespace UstAchae.PVS22
                 postfix: new HarmonyMethod(typeof(PVS22Plugin), nameof(AfterOpticLateUpdate)));
             ClipOnPlacement.Patch(harmony);
             IrSeen.Install(harmony);
-            LaserProbe.Install(harmony);
         }
 
         void Update()
@@ -112,7 +111,6 @@ namespace UstAchae.PVS22
                     nightVision.enabled = false;
                     nightVision.On = true;
                     IrSeen.TubeOn(camera);
-                    LaserProbe.Tick(camera);
                     ThermalPicture.Hide(camera);
                     // A thermal clip-on changed for this one while the scope was not looked through left the scope
                     // camera's thermal on: the game sets that up anew only for another optic.
