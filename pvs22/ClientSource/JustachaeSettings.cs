@@ -41,7 +41,10 @@ internal static class JustachaeSettings
             {
                 try
                 {
-                    string path = System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.ApplicationData),
+                    // SPT keeps the game's settings in its own folder; the AppData file is the live game's
+                    string path = System.IO.Path.Combine(BepInEx.Paths.GameRootPath, "SPT_Runtime", "user", "sptSettings", "Game.ini");
+                    if (!System.IO.File.Exists(path)) path = System.IO.Path.Combine(BepInEx.Paths.GameRootPath, "user", "sptSettings", "Game.ini");
+                    if (!System.IO.File.Exists(path)) path = System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.ApplicationData),
                         "Battlestate Games", "Escape from Tarkov", "Settings", "Game.ini");
                     var m = System.Text.RegularExpressions.Regex.Match(System.IO.File.Exists(path) ? System.IO.File.ReadAllText(path) : "", "\"Language\"\\s*:\\s*\"([^\"]*)\"");
                     _gameInChinese = m.Success && (m.Groups[1].Value.StartsWith("ch", System.StringComparison.OrdinalIgnoreCase) || m.Groups[1].Value.StartsWith("zh", System.StringComparison.OrdinalIgnoreCase));
