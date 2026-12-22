@@ -30,7 +30,7 @@ namespace UstAchae.PVS22
         // is the scope's "mode" object, often at the mount origin a few cm below the optic axis.
         const float AxisTolerance = 0.10f;
         const float MaxBehind = 0.6f;
-        const float Margin = 0.15f;                  // extra picture around the eyepiece: it is drawn every other frame
+        const float Margin = 0.05f;                  // a little picture around the eyepiece (its rim as the frame has it)
         const float NightGlow = 0.02f, ThermalGlow = 0.01f;  // the screen's light scattered out past the field stop
 
         static Camera liveCamera;
@@ -119,14 +119,15 @@ namespace UstAchae.PVS22
                 Color phosphor = thermal ? Color.white : profile.Phosphor;
                 block.SetColor(glowId, phosphor * (thermal ? ThermalGlow : NightGlow));
                 // Render only while some of the field can be seen: the eye's line to the eyepiece centre within half
-                // the field plus the eyepiece's own size as the eye sees it. Every other frame (about 30 Hz at 60 fps,
-                // close to a tube's own refresh), so the picture covers a margin around the eyepiece.
+                // the field plus the eyepiece's own size as the eye sees it. Every frame: drawn every other one, as it
+                // was, the picture stood still each second frame while the weapon swayed on, and the scene doubled in it
+                // (the user's video, 2026-12-22, a red dot behind the UTC XII).
                 Vector3 toGlass = transform.position - eye.transform.position;
                 float radius = GlassMeshRadius * transform.lossyScale.x;
                 float reach = halfField + Mathf.Asin(Mathf.Clamp01(radius / toGlass.magnitude)) * Mathf.Rad2Deg;
                 bool visible = Vector3.Dot(toGlass, axis) > 0f && Vector3.Angle(toGlass, axis) < reach;
-                if (visible && Time.frameCount - renderedFrame >= 2 && Render(eye, axis, radius)) renderedFrame = Time.frameCount;
-                visible &= picture != null && Time.frameCount - renderedFrame < 3;
+                if (visible && Time.frameCount != renderedFrame && Render(eye, axis, radius)) renderedFrame = Time.frameCount;
+                visible &= picture != null && Time.frameCount - renderedFrame < 2;
                 // Without a picture the screen's glow still shows: an empty picture leaves only that.
                 block.SetTexture(pictureId, visible ? (Texture)picture : Texture2D.blackTexture);
                 block.SetMatrix(viewProjectionId, viewProjection);
@@ -298,7 +299,9 @@ namespace UstAchae.PVS22
                 if (probed) HeatProbe.Eyepiece.Report(heat);
                 // The same sensor and display at 1x; the lens shader cuts the round field, so no edge here.
                 float half = Mathf.Atan(1f / Mathf.Abs(crop.m11 * eye.nonJitteredProjectionMatrix.m11));
-                ThermalPicture.Finish(heat, ref sensor, picture, 2f * Mathf.Rad2Deg * half, Vector2.one);
+                // (no sensor lag here: each frame's picture is cut to where the eyepiece is on the screen that frame, and
+                // last frame's, blended in, lay where the eyepiece had been: a second copy of everything while it swayed)
+                ThermalPicture.Finish(heat, ref sensor, picture, 2f * Mathf.Rad2Deg * half, Vector2.one, 0f, false);
                 return true;
             }
             if (thermal)

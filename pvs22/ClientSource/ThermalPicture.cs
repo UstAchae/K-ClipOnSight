@@ -205,7 +205,7 @@ namespace UstAchae.PVS22
         public static Vector2 Field(float fov, float aspect) => new Vector2(FieldWidth / (fov * aspect), FieldHeight / fov) * 0.5f;
 
         // field: half the sensor's field as a share of the picture.
-        public static void Finish(RenderTexture heat, ref RenderTexture sensor, RenderTexture destination, float fov, Vector2 field, float haze = 0f)
+        public static void Finish(RenderTexture heat, ref RenderTexture sensor, RenderTexture destination, float fov, Vector2 field, float haze = 0f, bool lag = true)
         {
             shownAt = Time.unscaledTime;
             // The sensor's own pixels, however far the day scope enlarges them (in steps, for a zoom being turned).
@@ -215,7 +215,7 @@ namespace UstAchae.PVS22
             Ensure(ref sensor, columns, rows, "clip-on sensor");
             RenderTexture now = RenderTexture.GetTemporary(columns, rows, 0, RenderTextureFormat.RHalf);
             heatMaterial.SetTexture(beforeId, sensor);
-            heatMaterial.SetVector(sensorId, new Vector4(0f, anew ? 0f : Mathf.Exp(-Time.unscaledDeltaTime / LagSeconds), 1f / columns, 1f / rows));
+            heatMaterial.SetVector(sensorId, new Vector4(0f, anew || !lag ? 0f : Mathf.Exp(-Time.unscaledDeltaTime / LagSeconds), 1f / columns, 1f / rows));
             Graphics.Blit(heat, now, heatMaterial, 1);
             Graphics.CopyTexture(now, sensor);
             RenderTexture.ReleaseTemporary(now);
