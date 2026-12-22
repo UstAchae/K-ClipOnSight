@@ -21,9 +21,38 @@ internal static class JustachaeSettings
     {
         PluginInfo host;
         ConfigFile shared = Chainloader.PluginInfos.TryGetValue(HostGuid, out host) && host.Instance != null ? host.Instance.Config : null;
+        if (shared != null && Label == "夹式瞄具" && !GameInChinese)
+        {
+            // the group shown in English when the game is not in Chinese (the section in the file stays as it is)
+            var tags = new List<object>(description.Tags ?? new object[0]) { new ConfigurationManagerAttributes { Category = "Clip-on sights · " + section } };
+            description = new ConfigDescription(description.Description, description.AcceptableValues, tags.ToArray());
+        }
         return shared == null ? plugin.Config.Bind(section, key, defaultValue, description)
             : BindInto(shared, plugin.Config, Label.Length > 0 ? Label + " · " + section : section, section, key, defaultValue, description);
     }
+
+    // The game's language, from its own settings file (read once).
+    private static bool? _gameInChinese;
+    private static bool GameInChinese
+    {
+        get
+        {
+            if (_gameInChinese == null)
+            {
+                try
+                {
+                    string path = System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.ApplicationData),
+                        "Battlestate Games", "Escape from Tarkov", "Settings", "Game.ini");
+                    var m = System.Text.RegularExpressions.Regex.Match(System.IO.File.Exists(path) ? System.IO.File.ReadAllText(path) : "", "\"Language\"\\s*:\\s*\"([^\"]*)\"");
+                    _gameInChinese = m.Success && (m.Groups[1].Value.StartsWith("ch", System.StringComparison.OrdinalIgnoreCase) || m.Groups[1].Value.StartsWith("zh", System.StringComparison.OrdinalIgnoreCase));
+                }
+                catch { _gameInChinese = false; }
+            }
+            return _gameInChinese.Value;
+        }
+    }
+
+
 
     internal static ConfigEntry<T> BindInto<T>(ConfigFile shared, ConfigFile own, string sharedSection, string section, string key, T defaultValue, ConfigDescription description)
     {
@@ -43,4 +72,12 @@ internal static class JustachaeSettings
         var orphans = property == null ? null : property.GetValue(file, null) as Dictionary<ConfigDefinition, string>;
         return orphans != null && orphans.TryGetValue(new ConfigDefinition(section, key), out value);
     }
+}
+
+// Read by name by BepInEx's Configuration Manager (the F12 window).
+internal sealed class ConfigurationManagerAttributes
+{
+#pragma warning disable 0649
+    public string Category;   // the group shown in place of the section
+#pragma warning restore 0649
 }
