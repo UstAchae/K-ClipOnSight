@@ -1,5 +1,6 @@
 using BepInEx;
 using BepInEx.Configuration;
+using BepInEx.Logging;
 using BSG.CameraEffects;
 using EFT.CameraControl;
 using HarmonyLib;
@@ -11,10 +12,16 @@ namespace UstAchae.PVS22
     // being looked through, the optic camera renders night vision (or thermal, for clip-ons with a
     // "clipon_thermal" marker), and its near plane moves past the clip-on so the housing itself does not fill
     // the scope picture.
-    [BepInPlugin("com.ustachae.cliponsight", "Justachae's Clip-on Sight", "0.3.16")]
-    [BepInDependency(JustachaeSettings.HostGuid, BepInDependency.DependencyFlags.SoftDependency)]
-    public class PVS22Plugin : BaseUnityPlugin
+    public class PVS22Plugin : MonoBehaviour
     {
+        internal const string Guid = "com.ustachae.cliponsight";
+        // Started by the trader Justachae's client plugin, the one plugin BepInEx sees (the user's, 2026-12-22: "Justachae 是一个
+        // 模组，只应该看到 Justachae"): its log, and this part's own old config file, read once for settings saved there
+        // before they moved under Justachae.
+        private ManualLogSource Logger { get { return _logger ?? (_logger = BepInEx.Logging.Logger.CreateLogSource("Justachae")); } }
+        private ManualLogSource _logger;
+        internal ConfigFile Config { get { return _config ?? (_config = new ConfigFile(System.IO.Path.Combine(BepInEx.Paths.ConfigPath, Guid + ".cfg"), false)); } }
+        private ConfigFile _config;
         const string FrontMarker = "pvs22_front";
         const string RearMarker = "pvs22_rear";
         const string ThermalMarker = "clipon_thermal";
@@ -55,13 +62,13 @@ namespace UstAchae.PVS22
             Log = Logger;
             JustachaeSettings.Label = "夹式瞄具";
             // New section and keys: the old "PVS-22" values were for the game's own night-vision effect.
-            gain = JustachaeSettings.Bind(this, "Night vision", "Gain", 30f, new ConfigDescription("Image tube gain of the night-vision clip-ons at full knob (the base; the PVS-27 and PVS-30 scale it by their own published figures).", new AcceptableValueRange<float>(1f, 200f)));
-            noise = JustachaeSettings.Bind(this, "Night vision", "Noise", 1f, new ConfigDescription("Scale of the tube noise: grain, scintillation and fixed pattern. 0 turns it off.", new AcceptableValueRange<float>(0f, 3f)));
-            gainUp = JustachaeSettings.Bind(this, "Night vision", "Gain knob up", new KeyboardShortcut(KeyCode.UpArrow), "Turns the clip-on's gain up while aiming through it: tap or hold.");
-            gainDown = JustachaeSettings.Bind(this, "Night vision", "Gain knob down", new KeyboardShortcut(KeyCode.DownArrow), "Turns the clip-on's gain down while aiming through it: tap or hold.");
-            blackHot = JustachaeSettings.Bind(this, "Thermal", "Black hot", false, "The thermal clip-on's picture: hot things black on a light scene, instead of white on a dark one.");
-            polarity = JustachaeSettings.Bind(this, "Thermal", "White hot / black hot", new KeyboardShortcut(KeyCode.LeftArrow), "Changes between white hot and black hot while aiming through the thermal clip-on.");
-            polarityOther = JustachaeSettings.Bind(this, "Thermal", "White hot / black hot (second key)", new KeyboardShortcut(KeyCode.RightArrow), "The same.");
+            gain = JustachaeSettings.Bind(Config, "Night vision", "Gain", 30f, new ConfigDescription("Image tube gain of the night-vision clip-ons at full knob (the base; the PVS-27 and PVS-30 scale it by their own published figures).", new AcceptableValueRange<float>(1f, 200f)));
+            noise = JustachaeSettings.Bind(Config, "Night vision", "Noise", 1f, new ConfigDescription("Scale of the tube noise: grain, scintillation and fixed pattern. 0 turns it off.", new AcceptableValueRange<float>(0f, 3f)));
+            gainUp = JustachaeSettings.Bind(Config, "Night vision", "Gain knob up", new KeyboardShortcut(KeyCode.UpArrow), "Turns the clip-on's gain up while aiming through it: tap or hold.");
+            gainDown = JustachaeSettings.Bind(Config, "Night vision", "Gain knob down", new KeyboardShortcut(KeyCode.DownArrow), "Turns the clip-on's gain down while aiming through it: tap or hold.");
+            blackHot = JustachaeSettings.Bind(Config, "Thermal", "Black hot", false, "The thermal clip-on's picture: hot things black on a light scene, instead of white on a dark one.");
+            polarity = JustachaeSettings.Bind(Config, "Thermal", "White hot / black hot", new KeyboardShortcut(KeyCode.LeftArrow), "Changes between white hot and black hot while aiming through the thermal clip-on.");
+            polarityOther = JustachaeSettings.Bind(Config, "Thermal", "White hot / black hot (second key)", new KeyboardShortcut(KeyCode.RightArrow), "The same.");
             var harmony = new Harmony("com.ustachae.pvs22");
             harmony.Patch(AccessTools.Method(typeof(OpticComponentUpdater), "LateUpdate"),
                 postfix: new HarmonyMethod(typeof(PVS22Plugin), nameof(AfterOpticLateUpdate)));

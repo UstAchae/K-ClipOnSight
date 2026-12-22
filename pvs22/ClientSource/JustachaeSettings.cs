@@ -14,10 +14,10 @@ internal static class JustachaeSettings
     // Two of them could have a group of the same name: "<label> · <group>" in the shared config, when a label is set.
     internal static string Label = "";
 
-    internal static ConfigEntry<T> Bind<T>(BaseUnityPlugin plugin, string section, string key, T defaultValue, string description)
-        => Bind(plugin, section, key, defaultValue, new ConfigDescription(description));
+    internal static ConfigEntry<T> Bind<T>(ConfigFile own, string section, string key, T defaultValue, string description)
+        => Bind(own, section, key, defaultValue, new ConfigDescription(description));
 
-    internal static ConfigEntry<T> Bind<T>(BaseUnityPlugin plugin, string section, string key, T defaultValue, ConfigDescription description)
+    internal static ConfigEntry<T> Bind<T>(ConfigFile own, string section, string key, T defaultValue, ConfigDescription description)
     {
         PluginInfo host;
         ConfigFile shared = Chainloader.PluginInfos.TryGetValue(HostGuid, out host) && host.Instance != null ? host.Instance.Config : null;
@@ -27,8 +27,8 @@ internal static class JustachaeSettings
             var tags = new List<object>(description.Tags ?? new object[0]) { new ConfigurationManagerAttributes { Category = "Clip-on sights · " + section } };
             description = new ConfigDescription(description.Description, description.AcceptableValues, tags.ToArray());
         }
-        return shared == null ? plugin.Config.Bind(section, key, defaultValue, description)
-            : BindInto(shared, plugin.Config, Label.Length > 0 ? Label + " · " + section : section, section, key, defaultValue, description);
+        return shared == null ? own.Bind(section, key, defaultValue, description)
+            : BindInto(shared, own, Label.Length > 0 ? Label + " · " + section : section, section, key, defaultValue, description);
     }
 
     // The game's language, from its own settings file (read once).
